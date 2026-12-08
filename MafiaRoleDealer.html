@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Роздача ролей у Мафію</title>
+<meta name="claude:search" content="Застосунок для роздачі ролей у настільну гру Мафія. Оберіть кількість гравців від 6 до 20 і режим з набором ролей, потім роздавайте карти по черзі або всім одразу. Режим ведучого веде ночі й дні: вбиті, вигнані, перевірки дона й шерифа, історія раундів і підрахунок перемоги. Темний нуарний стіл з картами: мафія червона, мирні жителі сині, маніяк фіолетовий. Інтерфейс українською або англійською (Mafia role dealer).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: a party game at night, tense and a little theatrical
+   IDEA   a deck of role cards dealt face-down across a card table under one lamp
+   PICTURE the live composition as a row of cards (red mafia vs blue town), then one big flipping card
+   COLOUR fixed night palette: oxblood-black ground, mafia red, town sky blue, solo violet, paper card faces
+   TYPE   Oswald (condensed noir poster lettering) + Manrope
+   LAYOUT card row across the top, controls in two columns below; phone: title, cards, controls stacked */
+:root{color-scheme:dark;--bg:#140c0e;--bg2:#1f1316;--line:#3d282d;--ink:#f5ede8;--mute:#b8a7a2;--red:#e3283f;--red2:#5c0d18;--blue:#6cc0ff;--blue2:#0f2c48;--vio:#c3a1ff;--vio2:#2a1748;--paper:#f4eee6;--pink:#10253f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.disp{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:22px;font-weight:500}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;padding-block:14px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-family:Oswald,sans-serif;font-size:22px;font-weight:700;margin-right:auto}
+.logo svg{width:34px;height:34px;color:var(--red)}
+.logo small{font:600 14px Manrope,sans-serif;color:var(--mute)}
+.btn{min-height:48px;padding:10px 20px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,background .15s}
+.btn:hover{background:#2b1b1f}
+.btn:active{transform:translateY(1px)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:#f03a51}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#06233b}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:15px}
+[hidden]{display:none!important}
+/* setup: table preview */
+.felt{background:radial-gradient(ellipse 70% 120% at 50% -10%,#4a1820 0%,#2a0e13 45%,var(--bg) 100%);padding-block:clamp(24px,4vw,48px) 28px}
+.vs{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:14px 0 22px;font-family:Oswald,sans-serif;font-size:clamp(22px,3vw,30px);font-weight:500}
+.vs b{font-size:clamp(40px,6vw,64px);font-weight:700;line-height:1}
+.vs .m b{color:var(--red)}.vs .t b{color:var(--blue)}.vs .s b{color:var(--vio)}
+.vs .x{color:var(--mute);font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.grp{display:flex;flex-wrap:wrap;gap:8px}
+.tok{width:clamp(38px,5vw,52px);aspect-ratio:5/7;border-radius:7px;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.45);animation:drop .35s backwards}
+.tok svg{width:62%;height:62%}
+.tok.m{background:#0c0708;border:2px solid var(--red);color:var(--red)}
+.tok.t{background:var(--paper);border:2px solid #cfe5f7;color:#1f6fbf}
+.tok.s{background:var(--vio2);border:2px solid var(--vio);color:var(--vio)}
+.sep{align-self:center;font-family:Oswald,sans-serif;color:var(--mute);padding:0 6px}
+@keyframes drop{from{opacity:0;transform:translateY(-10px) rotate(-4deg)}}
+/* setup: controls */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px;padding-block:28px 48px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px}
+.panel+.panel{margin-top:20px}
+.lbl{display:block;font-weight:800;margin-bottom:12px}
+.step{display:flex;align-items:center;gap:14px}
+.step output{font-family:Oswald,sans-serif;font-size:56px;font-weight:700;line-height:1;width:2ch;text-align:center}
+.step button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:26px;font-weight:800;line-height:1}
+.step button:hover{border-color:var(--red)}
+input[type=range]{width:100%;margin-top:16px;accent-color:var(--red);height:28px}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.mode{text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+.mode b{display:block;font-size:17px}
+.mode span{display:block;color:var(--mute);font-size:14px;line-height:1.35;margin-top:2px}
+.mode[aria-pressed=true]{border-color:var(--red);background:#2c1015;box-shadow:inset 0 0 0 1px var(--red)}
+.mode[disabled]{opacity:.38;cursor:not-allowed}
+.roles{display:grid;gap:8px}
+.rr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:var(--bg)}
+.rr .tok{width:32px;animation:none;box-shadow:none}
+.rr b{display:block;line-height:1.2}
+.rr small{color:var(--mute);font-size:13px}
+.mini{display:flex;align-items:center;gap:6px}
+.mini button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-size:20px;font-weight:800}
+.mini button[disabled]{opacity:.3;cursor:not-allowed}
+.mini output{width:2ch;text-align:center;font-family:Oswald,sans-serif;font-size:24px}
+.rest{color:var(--mute);font-size:14px;padding-right:8px;white-space:nowrap}
+.err{color:#ff8a98;font-weight:600;margin:12px 0 0;min-height:1.5em}
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px}
+.go .btn{min-height:56px;font-size:17px}
+/* dealing */
+.deal{display:grid;justify-items:center;text-align:center;gap:18px;padding-block:28px 48px}
+.pips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:520px}
+.pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.pips i.done{background:var(--mute);border-color:var(--mute)}
+.pips i.cur{border-color:var(--ink);transform:scale(1.25)}
+.hint{color:var(--mute);margin:0}
+.card{width:min(300px,76vw,calc((100svh - 330px)*.714));min-width:220px;aspect-ratio:5/7;perspective:1400px;border:0;padding:0;background:none}
+.inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.75,.2,1);transform-style:preserve-3d}
+.card.on .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.back{background:repeating-linear-gradient(45deg,#3a1219 0 10px,#2b0d13 10px 20px);border:3px solid #6b1c27;color:var(--ink)}
+.back .seal{width:46%;aspect-ratio:1;border-radius:50%;background:var(--bg);border:3px solid var(--red);display:grid;place-items:center;color:var(--red)}
+.back .seal svg{width:66%;height:66%}
+.back .who{font-family:Oswald,sans-serif;font-size:30px;font-weight:700;margin-top:10px}
+.back .tap{font-size:14px;color:#e5cfcf}
+.front{transform:rotateY(180deg)}
+.front .no{position:absolute;top:14px;left:18px;font-family:Oswald,sans-serif;font-size:22px;font-weight:700}
+.front .ic{width:44%;aspect-ratio:1}
+.front .rn{font-family:Oswald,sans-serif;font-size:clamp(28px,4vw,38px);font-weight:700;line-height:1.05}
+.front .tm{font-weight:800;font-size:14px;padding:3px 12px;border-radius:99px}
+.front p{margin:4px 0 0;font-size:14px;line-height:1.4;max-width:24ch}
+.front.m{background:#0c0708;border:3px solid var(--red);color:var(--ink)}
+.front.m .ic,.front.m .no{color:var(--red)}.front.m .tm{background:var(--red);color:#fff}
+.front.t{background:var(--paper);border:3px solid #9fd0f5;color:var(--pink)}
+.front.t .ic,.front.t .no{color:#1f6fbf}.front.t .tm{background:#1f6fbf;color:#fff}
+.front.s{background:var(--vio2);border:3px solid var(--vio);color:var(--ink)}
+.front.s .ic,.front.s .no{color:var(--vio)}.front.s .tm{background:var(--vio);color:#1d0f33}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.acts .btn{min-width:min(280px,100%)}
+.done{max-width:520px;display:grid;gap:14px;justify-items:center}
+.done .stack{display:flex}
+.done .stack .tok{width:56px;margin-left:-18px;animation:none}
+.done .stack .tok:first-child{margin-left:0}
+/* table */
+.thead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;padding-block:28px 20px}
+.thead h1{margin-right:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{min-height:44px;padding:8px 14px;border:0;background:var(--bg2);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;padding-bottom:28px}
+.team{border-radius:18px;padding:18px;border:2px solid}
+.team.m{background:#250b10;border-color:var(--red)}
+.team.t{background:var(--blue2);border-color:var(--blue)}
+.team.s{background:var(--vio2);border-color:var(--vio)}
+.team h2{display:flex;justify-content:space-between;align-items:baseline;font-size:28px;font-weight:700;margin-bottom:12px}
+.team.m h2{color:var(--red)}.team.t h2{color:var(--blue)}.team.s h2{color:var(--vio)}
+.team h2 span{font-size:18px;color:var(--ink);opacity:.75}
+.pl{display:grid;grid-template-columns:52px 30px minmax(0,1fr);align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.12)}
+.pl .n{font-family:Oswald,sans-serif;font-size:28px;font-weight:700;text-align:right;white-space:nowrap}
+.pl svg{width:28px;height:28px}
+.team.m .pl svg{color:var(--red)}.team.t .pl svg{color:var(--blue)}.team.s .pl svg{color:var(--vio)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding-bottom:28px}
+.mc{position:relative;aspect-ratio:5/6;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center}
+.mc .no{position:absolute;top:8px;left:12px;font-family:Oswald,sans-serif;font-size:22px;font-weight:700}
+.mc svg{width:40%;aspect-ratio:1}
+.mc b{font-size:15px;line-height:1.2}
+.mc.m{background:#0c0708;border:2px solid var(--red)}.mc.m svg,.mc.m .no{color:var(--red)}
+.mc.t{background:var(--paper);border:2px solid #9fd0f5;color:var(--pink)}.mc.t svg,.mc.t .no{color:#1f6fbf}
+.mc.s{background:var(--vio2);border:2px solid var(--vio)}.mc.s svg,.mc.s .no{color:var(--vio)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:14px;padding-bottom:48px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:600px){.top .btn{padding:8px 12px}.logo small{display:none}.panel{padding:16px}.step output{font-size:46px}}
+.lang button{min-width:48px;padding:8px 10px}
+/* host mode */
+.ghead{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding-block:24px 18px}
+.ph{display:flex;align-items:center;gap:12px}
+.ph svg{width:46px;height:46px;flex:none}
+.ph.n svg{color:#c9d6ff}.ph.d svg{color:#ffd25e}.ph.x svg{color:var(--red)}
+.alive{display:flex;flex-wrap:wrap;gap:8px;margin-right:auto}
+.chip{padding:4px 12px;border-radius:99px;font-weight:800;font-size:14px;border:2px solid;white-space:nowrap}
+.chip.m{border-color:var(--red);color:var(--red)}.chip.t{border-color:var(--blue);color:var(--blue)}.chip.s{border-color:var(--vio);color:var(--vio)}
+.game{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:24px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.pc{position:relative;border-radius:14px;padding:34px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-height:140px;transition:opacity .25s}
+.pc .no{position:absolute;top:6px;left:10px;font-family:Oswald,sans-serif;font-size:24px;font-weight:700;line-height:1}
+.pc>svg{width:34px;height:34px}
+.pc b{font-size:14px;line-height:1.2}
+.pc.m{background:#0c0708;border:2px solid var(--red)}.pc.m>svg,.pc.m .no{color:var(--red)}
+.pc.t{background:var(--paper);border:2px solid #9fd0f5;color:var(--pink)}.pc.t>svg,.pc.t .no{color:#1f6fbf}
+.pc.s{background:var(--vio2);border:2px solid var(--vio)}.pc.s>svg,.pc.s .no{color:var(--vio)}
+.pc.dead{opacity:.4;filter:grayscale(1)}
+.pc.dead .no{text-decoration:line-through}
+.pc .st{font-size:13px;font-weight:800;line-height:1.2;margin-top:2px}
+.pc.tg{outline:3px dashed var(--ink);outline-offset:2px}
+.bdg{font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;margin-top:4px;line-height:1.4}
+.bdg.bm{background:var(--red);color:#fff}.bdg.bc{background:#1f6fbf;color:#fff}.bdg.bd{background:#0c0708;color:#fff;border:1px solid var(--red)}.bdg.bn{background:#8a8a8a;color:#fff}
+.ctl{position:sticky;top:12px}
+.ctl h2{font-size:24px;font-weight:700;margin-bottom:8px}
+.ar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ar label{display:flex;align-items:center;gap:8px;font-weight:700;line-height:1.2}
+.ar label svg{width:24px;height:24px;flex:none}
+.ar .m svg{color:var(--red)}.ar .t svg{color:var(--blue)}.ar .s svg{color:var(--vio)}
+select{min-height:44px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+.res{grid-column:1/-1;font-weight:800;font-size:15px;margin:0}
+.res.bad{color:#ff8a98}.res.ok{color:var(--blue)}.res.mute{color:var(--mute);font-weight:600}
+.out{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--bg);font-weight:700;line-height:1.4}
+.out small{display:block;color:var(--mute);font-weight:600;font-size:14px}
+.ctl .btn.wide{width:100%;min-height:52px;font-size:17px}
+.note{color:var(--mute);font-size:14px;margin:12px 0 0;line-height:1.4}
+.kick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.kick .lbl{grid-column:1/-1;margin:0;font-weight:700;color:var(--mute);font-size:14px}
+.win{border-radius:16px;padding:20px;border:2px solid}
+.win.m{background:#250b10;border-color:var(--red)}.win.t{background:var(--blue2);border-color:var(--blue)}.win.s{background:var(--vio2);border-color:var(--vio)}.win.x{background:var(--bg);border-color:var(--line)}
+.win h2{font-size:clamp(30px,4vw,42px);margin-bottom:6px}
+.win.m h2{color:var(--red)}.win.t h2{color:var(--blue)}.win.s h2{color:var(--vio)}
+.win .acts{justify-content:flex-start;margin-top:14px}
+.win .acts .btn{min-width:0}
+.ghist{padding-block:32px 48px}
+.ghist>h2{font-size:30px;font-weight:700;margin-bottom:14px}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.rd{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.rd h3{font-family:Oswald,sans-serif;font-size:21px;font-weight:700;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.rd h3 svg{width:22px;height:22px}
+.rd h3.n svg{color:#c9d6ff}.rd h3.d svg{color:#ffd25e}
+.rd ul{margin:0 0 12px;padding-left:20px}
+.rd li{font-size:15px;line-height:1.45}
+.rd li.k{color:#ff8a98;font-weight:700}
+.empty{color:var(--mute)}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.ctl{position:static}}
+@media(max-width:600px){.board{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.pc{min-height:124px}}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}.tok{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-hat" viewBox="0 0 64 64"><ellipse cx="32" cy="44" rx="29" ry="7" fill="currentColor"/><path d="M15 43C15 28 19 17 32 17S49 28 49 43Z" fill="currentColor"/><path d="M15.6 34h32.8v5H15.6z" fill="#000" opacity=".45"/><path d="M23 21q9 7 18 0" stroke="#000" stroke-width="2.5" fill="none" opacity=".35"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 64 64"><path d="M9 44 13 18l11 13 8-17 8 17 11-13 4 26Z" fill="currentColor"/><rect x="9" y="47" width="46" height="7" rx="2" fill="currentColor"/><circle cx="32" cy="36" r="4" fill="#000" opacity=".4"/></symbol>
+  <symbol id="i-star" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><polygon points="32,15 36.11,26.34 48.17,26.75 38.66,34.16 41.99,45.75 32,39 22.01,45.75 25.34,34.16 15.83,26.75 27.89,26.34" fill="currentColor"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><rect x="26" y="14" width="12" height="36" rx="3" fill="currentColor"/><rect x="14" y="26" width="36" height="12" rx="3" fill="currentColor"/></symbol>
+  <symbol id="i-house" viewBox="0 0 64 64"><path fill-rule="evenodd" d="M7 33 32 11l25 22h-7v22H14V33Zm20 22V41h10v14Z" fill="currentColor"/><rect x="41" y="14" width="6" height="11" fill="currentColor"/></symbol>
+  <symbol id="i-knife" viewBox="0 0 64 64"><path d="M16 46 47 11c6-4 10 1 6 7L24 52Z" fill="currentColor"/><path d="M8 58 17 45l7 6-12 10Z" fill="currentColor" opacity=".7"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 64 64"><path d="M32 55C9 39 7 26 13 18s18-6 19 3c1-9 13-11 19-3s4 21-19 37Z" fill="currentColor"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 64 64"><path d="M38 6a27 27 0 1 0 20 42A23 23 0 0 1 38 6Z" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="currentColor"/><path d="M32 4v9M32 51v9M4 32h9M51 32h9M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="band top">
+  <div class="logo"><svg><use href="#i-hat"/></svg><span data-t="brand">Мафія</span> <small data-t="sub"></small></div>
+  <div class="seg lang" role="group" aria-label="Мова / Language"><button data-lang="uk" lang="uk">UA</button><button data-lang="en" lang="en">EN</button></div>
+  <button class="btn sm" id="toSetup" data-t="back" hidden></button>
+</header>
+
+<main>
+  <section id="setup">
+    <div class="band felt">
+      <div class="wrap">
+        <h1 data-t="h"></h1>
+        <div class="vs" id="vs"></div>
+        <div class="row" id="deck" data-ta="deck"></div>
+      </div>
+    </div>
+    <div class="band"><div class="wrap cols">
+      <div>
+        <div class="panel">
+          <span class="lbl" id="nLbl" data-t="players"></span>
+          <div class="step" role="group" aria-labelledby="nLbl">
+            <button id="nMinus" data-ta="less">−</button>
+            <output id="nOut">10</output>
+            <button id="nPlus" data-ta="more">+</button>
+          </div>
+          <input type="range" id="nRange" min="6" max="20" step="1" data-ta="players">
+          <div class="ends"><span>6</span><span>20</span></div>
+        </div>
+        <div class="panel">
+          <span class="lbl" data-t="mode"></span>
+          <div class="modes" id="modes"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <span class="lbl" data-t="roles"></span>
+        <div class="roles" id="roles"></div>
+        <p class="err" id="err" role="status"></p>
+        <div class="go">
+          <button class="btn red" id="goSeq" data-t="goSeq"></button>
+          <button class="btn blue" id="goAll" data-t="goAll"></button>
+          <button class="btn" id="goBack" data-t="g.resume" hidden></button>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section id="deal" class="band" hidden><div class="wrap deal" id="dealBox"></div></section>
+
+  <section id="table" class="band" hidden><div class="wrap">
+    <div class="thead">
+      <h1 data-t="tTitle"></h1>
+      <div class="seg" role="group" data-ta="view">
+        <button id="vTeam" data-t="byTeam"></button>
+        <button id="vNum" data-t="byNum"></button>
+      </div>
+      <button class="btn sm" id="reAll" data-t="reAll"></button>
+      <button class="btn sm red startG"></button>
+    </div>
+    <div id="tBody"></div>
+    <div class="legend"><span><i style="background:var(--red)"></i><span data-t="tm.m"></span></span><span><i style="background:var(--blue)"></i><span data-t="tm.t"></span></span><span id="lgS"><i style="background:var(--vio)"></i><span data-t="tm.s"></span></span></div>
+  </div></section>
+
+  <section id="game" class="band" hidden><div class="wrap">
+    <div class="ghead"><div class="ph" id="ph"></div><div class="alive" id="alive"></div><button class="btn sm" id="undo" data-t="g.undo"></button></div>
+    <div class="game"><div class="board" id="board"></div><div class="panel ctl" id="ctl"></div></div>
+    <div class="ghist"><h2 data-t="g.hist"></h2><div class="hist" id="hist"></div></div>
+  </div></section>
+</main>
+
+<script>
+{
+const ROLES={
+  don:{team:'m',ic:'crown'},maf:{team:'m',ic:'hat'},man:{team:'s',ic:'knife'},
+  sher:{team:'t',ic:'star'},doc:{team:'t',ic:'cross'},beau:{team:'t',ic:'heart'},civ:{team:'t',ic:'house'}
+};
+const ORDER=['don','maf','man','sher','doc','beau','civ'];
+const LIM={don:1,maf:20,man:1,sher:1,doc:1,beau:1};
+const MIN=6,MAX=20;
+const mafN=n=>Math.max(1,Math.round(n/3.5));
+const MODES=[
+  {id:'simple',min:6,make:n=>({maf:mafN(n)})},
+  {id:'classic',min:6,make:n=>({don:1,maf:mafN(n)-1,sher:1})},
+  {id:'city',min:8,make:n=>({don:1,maf:mafN(n)-1,sher:1,doc:1,beau:1})},
+  {id:'chaos',min:10,make:n=>({don:1,maf:mafN(n)-2,man:1,sher:1,doc:1,beau:1})},
+  {id:'custom',min:6,make:null}
+];
+const ukPl=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c};
+const T={
+  uk:{
+    title:'Роздача ролей у Мафію',brand:'Мафія',sub:'роздача ролей',back:'← Налаштування',
+    h:'Хто сьогодні за столом',deck:'Склад гри',players:'Кількість гравців',less:'Менше гравців',more:'Більше гравців',
+    mode:'Режим',roles:'Ролі в цій грі',goSeq:'Роздавати по черзі',goAll:'Роздати всім одразу',
+    tTitle:'Ролі гравців',view:'Вигляд',byTeam:'За командами',byNum:'За номерами',reAll:'Перероздати',
+    tm:{m:'Мафія',t:'Мирні',s:'Сам за себе'},
+    vs:t=>`<span class="m"><b>${t.m}</b> мафіозі</span><span class="x">проти</span><span class="t"><b>${t.t}</b> ${ukPl(t.t,'мирного','мирних','мирних')}</span>`+(t.s?`<span class="x">і</span><span class="s"><b>${t.s}</b> ${ukPl(t.s,'одинак','одинаки','одинаків')}</span>`:''),
+    from:n=>`Від ${n} гравців`,rest:'решта',dec:r=>'Менше: '+r,inc:r=>'Більше: '+r,
+    e1:'Ролей більше, ніж гравців — приберіть зайві.',e2:'Потрібна хоча б одна мафія.',e3:'Мафії має бути менше, ніж мирних.',
+    done:'Ролі роздано',doneTxt:(n,t)=>`Усі ${n} гравців отримали карти: ${t.m} мафії, ${t.t} мирних${t.s?`, ${t.s} маніяк`:''}. Починається перший день — знайомство.`,
+    host:'Таблиця ведучого',reSeq:'Перероздати по черзі',
+    pl:(no,n)=>`Гравець ${no} з ${n}`,who:no=>`Гравець ${no}`,
+    hintOn:'Запам’ятайте роль і сховайте карту.',hintOff:no=>`Передайте пристрій гравцю №${no}. Інші не підглядають.`,
+    aRole:r=>'Роль: '+r,aShow:no=>'Показати роль гравця '+no,tap:'Натисніть, щоб побачити роль',
+    next:no=>`Сховати й передати гравцю ${no}`,finish:'Сховати й завершити',show:'Показати роль',
+    r:{
+      don:['Дон','Голова мафії. Вночі разом з мафією обирає жертву і шукає шерифа.'],
+      maf:['Мафія','Вночі разом з мафією обирає жертву. Вдень — не видати себе.'],
+      man:['Маніяк','Грає сам за себе. Вночі вбиває одного гравця. Перемагає, лишившись останнім.'],
+      sher:['Шериф','Вночі перевіряє одного гравця: мафія він чи ні.'],
+      doc:['Лікар','Вночі лікує одного гравця. Себе — не частіше ніж раз за гру.'],
+      beau:['Красуня','Вночі приходить до гравця, і той пропускає свій нічний хід.'],
+      civ:['Мирний житель','Вдень шукає мафію і голосує. Вночі спить.']
+    },
+    m:{
+      simple:['Проста','Лише мафія і мирні жителі'],classic:['Класика','Дон, мафія, шериф і мирні'],
+      city:['Нічне місто','Класика, плюс лікар і красуня'],chaos:['Хаос','Нічне місто і маніяк, що грає сам за себе'],
+      custom:['Свій набір','Кількість кожної ролі — на ваш смак']
+    }
+  },
+  en:{
+    title:'Mafia Role Dealer',brand:'Mafia',sub:'role dealer',back:'← Setup',
+    h:'Who’s at the table tonight',deck:'Game line-up',players:'Number of players',less:'Fewer players',more:'More players',
+    mode:'Mode',roles:'Roles in this game',goSeq:'Deal one by one',goAll:'Deal to everyone at once',
+    tTitle:'Player roles',view:'View',byTeam:'By team',byNum:'By number',reAll:'Reshuffle',
+    tm:{m:'Mafia',t:'Town',s:'Solo'},
+    vs:t=>`<span class="m"><b>${t.m}</b> mafia</span><span class="x">vs</span><span class="t"><b>${t.t}</b> ${t.t===1?'civilian':'civilians'}</span>`+(t.s?`<span class="x">and</span><span class="s"><b>${t.s}</b> ${t.s===1?'loner':'loners'}</span>`:''),
+    from:n=>`From ${n} players`,rest:'the rest',dec:r=>'Fewer: '+r,inc:r=>'More: '+r,
+    e1:'More roles than players — remove some.',e2:'You need at least one mafia.',e3:'There must be fewer mafia than town.',
+    done:'All roles dealt',doneTxt:(n,t)=>`All ${n} players have their cards: ${t.m} mafia, ${t.t} town${t.s?`, ${t.s} maniac`:''}. Day one begins with introductions.`,
+    host:'Host’s table',reSeq:'Reshuffle and deal again',
+    pl:(no,n)=>`Player ${no} of ${n}`,who:no=>`Player ${no}`,
+    hintOn:'Remember your role and hide the card.',hintOff:no=>`Pass the device to player #${no}. Everyone else, no peeking.`,
+    aRole:r=>'Role: '+r,aShow:no=>'Show the role of player '+no,tap:'Tap to see your role',
+    next:no=>`Hide and pass to player ${no}`,finish:'Hide and finish',show:'Show role',
+    r:{
+      don:['Don','Head of the mafia. At night picks a victim with the mafia and hunts for the sheriff.'],
+      maf:['Mafia','At night picks a victim with the mafia. By day, don’t give yourself away.'],
+      man:['Maniac','Plays alone. Kills one player each night. Wins by being the last one standing.'],
+      sher:['Sheriff','Each night checks one player: mafia or not.'],
+      doc:['Doctor','Each night heals one player. Can heal themself only once per game.'],
+      beau:['Beauty','Each night visits a player, who then skips their night move.'],
+      civ:['Civilian','By day hunts for the mafia and votes. Sleeps at night.']
+    },
+    m:{
+      simple:['Simple','Just mafia and civilians'],classic:['Classic','Don, mafia, sheriff and civilians'],
+      city:['Night city','Classic plus a doctor and a beauty'],chaos:['Chaos','Night city plus a maniac playing alone'],
+      custom:['Custom','Set the count of each role yourself']
+    }
+  }
+};
+T.uk.g={
+  start:'Почати гру',resume:'Повернутися до гри',undo:'↶ Скасувати крок',hist:'Історія гри',
+  night:r=>`Ніч ${r}`,day:r=>`День ${r}`,over:'Гру завершено',pn:no=>'№'+no,none:'— нікого —',
+  act:{bt:'Красуня відвідує',mk:'Мафія стріляє в',mn:'Маніяк нападає на',hl:'Лікар лікує',dc:'Дон перевіряє',sc:'Шериф перевіряє'},
+  resSher:m=>m?'Це мафія':'Не мафія',resDon:s=>s?'Це шериф!':'Не шериф',blocked:'Хід скасовано: красуня',
+  morning:'Вранці',willDie:(l,c)=>(c>1?'загинуть ':'загине ')+l,nobodyDies:'ніхто не загине',saved:no=>`Лікар рятує ${no}.`,
+  endNight:'Завершити ніч →',vote:'Вигнали голосуванням',endDay:'Завершити день →',
+  diedNight:l=>`Цієї ночі загинули: ${l}`,quietNight:'Цієї ночі ніхто не загинув.',
+  kickL:'Вилучити гравця (фоли, вийшов з гри)',kick:'Вилучити',
+  killed:r=>`вбитий у ніч ${r}`,voted:r=>`вигнаний у день ${r}`,kicked:'вилучений',
+  shM:'Шериф: мафія',shN:'Шериф: чистий',dnS:'Дон: шериф',dnN:'Дон: не шериф',
+  rules:'Лікар рятує і від мафії, і від маніяка. Красуня скасовує нічну дію гравця, якого відвідала.',
+  dayNote:'Обговорення, потім голосування. Якщо нікого не вигнали — залиште «нікого».',
+  histEmpty:'Поки порожньо: триває перший день.',intro:'Перший день — знайомство: кожен гравець представляється. Голосування в цей день можна пропустити.',
+  hBeau:a=>`Красуня відвідала ${a}`,hShot:a=>`Мафія стріляла в ${a}`,hMan:a=>`Маніяк напав на ${a}`,hHeal:a=>`Лікар лікував ${a}`,
+  hDon:(a,r)=>`Дон перевірив ${a}: ${r}`,hSher:(a,r)=>`Шериф перевірив ${a}: ${r}`,bl:' (скасовано красунею)',
+  hDead:l=>`Загинули: ${l}`,hNoDead:'Ніхто не загинув',hVote:a=>`Вигнали ${a}`,hNoVote:'Нікого не вигнали',hKick:a=>`Вилучено ${a}`,
+  win:{m:'Перемогла мафія',t:'Перемогли мирні',s:'Переміг маніяк',x:'Нічия'},
+  why:{m:'Мафії не менше, ніж решти живих гравців.',t:'Усіх злочинців знешкоджено.',s:'Маніяк лишився сам на сам з останнім гравцем.',x:'Живих не лишилось.'},
+  newGame:'Нова гра',again:'Перероздати й грати знову'
+};
+T.en.g={
+  start:'Start the game',resume:'Back to the game',undo:'↶ Undo step',hist:'Game history',
+  night:r=>`Night ${r}`,day:r=>`Day ${r}`,over:'Game over',pn:no=>'#'+no,none:'— nobody —',
+  act:{bt:'Beauty visits',mk:'Mafia shoots',mn:'Maniac attacks',hl:'Doctor heals',dc:'Don checks',sc:'Sheriff checks'},
+  resSher:m=>m?'Mafia':'Not mafia',resDon:s=>s?'The sheriff!':'Not the sheriff',blocked:'Move cancelled by the beauty',
+  morning:'In the morning',willDie:(l,c)=>`${l} will die`,nobodyDies:'nobody dies',saved:no=>`The doctor saves ${no}.`,
+  endNight:'End the night →',vote:'Voted out',endDay:'End the day →',
+  diedNight:l=>`Killed last night: ${l}`,quietNight:'Nobody died last night.',
+  kickL:'Remove a player (fouls, left the game)',kick:'Remove',
+  killed:r=>`killed, night ${r}`,voted:r=>`voted out, day ${r}`,kicked:'removed',
+  shM:'Sheriff: mafia',shN:'Sheriff: clean',dnS:'Don: sheriff',dnN:'Don: not sheriff',
+  rules:'The doctor saves from both the mafia and the maniac. The beauty cancels the night action of the player she visits.',
+  dayNote:'Discussion, then the vote. If nobody was voted out, leave “nobody”.',
+  histEmpty:'Nothing yet: the first day is still on.',intro:'Day one is for introductions: every player introduces themselves. The vote can be skipped today.',
+  hBeau:a=>`Beauty visited ${a}`,hShot:a=>`Mafia shot ${a}`,hMan:a=>`Maniac attacked ${a}`,hHeal:a=>`Doctor healed ${a}`,
+  hDon:(a,r)=>`Don checked ${a}: ${r}`,hSher:(a,r)=>`Sheriff checked ${a}: ${r}`,bl:' (cancelled by the beauty)',
+  hDead:l=>`Died: ${l}`,hNoDead:'Nobody died',hVote:a=>`Voted out ${a}`,hNoVote:'Nobody was voted out',hKick:a=>`Removed ${a}`,
+  win:{m:'The mafia wins',t:'The town wins',s:'The maniac wins',x:'Draw'},
+  why:{m:'The mafia equals or outnumbers everyone else alive.',t:'Every criminal is out of the game.',s:'The maniac is left alone with the last player.',x:'Nobody is left alive.'},
+  newGame:'New game',again:'Reshuffle and play again'
+};
+const $=s=>document.querySelector(s);
+const L=()=>T[S.lang]||T.uk;
+const RN=k=>L().r[k][0],RD=k=>L().r[k][1],TM=t=>L().tm[t];
+const ico=k=>`<svg aria-hidden="true"><use href="#i-${ROLES[k].ic}"/></svg>`;
+const get=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o);
+
+let S;
+function guessLang(){try{const l=localStorage.getItem('mafia-lang');if(T[l])return l}catch(e){}return /^(uk|ru|be)/i.test(navigator.language||'')?'uk':'en'}
+const freshG=()=>({on:false,log:[],nd:{},dv:0});
+const fresh=()=>({scr:'setup',n:10,mode:'classic',counts:MODES[1].make(10),roles:[],i:0,on:false,view:'team',lang:guessLang(),g:freshG()});
+function load(){
+  let st=fresh();
+  try{const d=JSON.parse(localStorage.getItem('mafia-setup')||'null');if(d&&d.n)st={...st,n:d.n,mode:d.mode,counts:d.counts}}catch(e){}
+  try{const gm=JSON.parse(localStorage.getItem('mafia-game')||'null');
+    if(gm&&Array.isArray(gm.roles)&&gm.roles.length&&gm.roles.every(k=>ROLES[k])){
+      if(gm.g&&gm.g.log&&gm.g.log[0]&&gm.g.log[0].t==='n')gm.g={...gm.g,log:[],nd:{},dv:0};
+      st={...st,roles:gm.roles,g:{...freshG(),...gm.g},view:gm.view||'team',i:gm.i||0,scr:['setup','deal','table','game'].includes(gm.scr)?gm.scr:'setup'};
+      if(st.scr==='deal'&&st.roles.length!==st.n)st.scr='table';
+    }}catch(e){}
+  return st;
+}
+function persist(){try{localStorage.setItem('mafia-game',JSON.stringify({scr:S.scr,roles:S.roles,g:S.g,view:S.view,i:S.i}))}catch(e){}}
+function save(){try{localStorage.setItem('mafia-setup',JSON.stringify({n:S.n,mode:S.mode,counts:S.counts}))}catch(e){}}
+
+function applyLang(){
+  const l=L();
+  document.documentElement.lang=S.lang;document.title=l.title;
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=get(l,el.dataset.t));
+  document.querySelectorAll('[data-ta]').forEach(el=>el.setAttribute('aria-label',get(l,el.dataset.ta)));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.lang));
+}
+function setLang(lang){
+  if(!T[lang]||lang===S.lang)return;
+  S.lang=lang;try{localStorage.setItem('mafia-lang',lang)}catch(e){}
+  applyLang();render();
+}
+
+const cnt=k=>k==='civ'?civ():(S.counts[k]||0);
+function civ(){return S.n-Object.values(S.counts).reduce((a,b)=>a+b,0)}
+function teams(){const r={m:0,t:0,s:0};ORDER.forEach(k=>r[ROLES[k].team]+=Math.max(0,cnt(k)));return r}
+function problem(){
+  const t=teams(),l=L();
+  if(civ()<0)return l.e1;
+  if(t.m<1)return l.e2;
+  if(t.m>=t.t)return l.e3;
+  return'';
+}
+
+function setN(n){
+  S.n=Math.min(MAX,Math.max(MIN,n));
+  let md=MODES.find(x=>x.id===S.mode);
+  if(md.make){
+    if(S.n<md.min){const ok=MODES.filter(x=>x.make&&x.min<=S.n);md=ok[ok.length-1];S.mode=md.id}
+    S.counts=md.make(S.n);
+  }
+  save();renderSetup();
+}
+function setMode(id){const md=MODES.find(x=>x.id===id);S.mode=id;if(md.make)S.counts=md.make(S.n);save();renderSetup()}
+function bump(k,d){
+  const v=cnt(k)+d;
+  if(v<0||v>LIM[k]||(d>0&&civ()<1))return;
+  S.counts={...S.counts,[k]:v};S.mode='custom';save();renderSetup();
+}
+
+function renderSetup(){
+  const l=L();
+  $('#nOut').textContent=S.n;$('#nRange').value=S.n;
+  $('#nMinus').disabled=S.n<=MIN;$('#nPlus').disabled=S.n>=MAX;
+  const t=teams();
+  $('#vs').innerHTML=l.vs(t);
+  const grp=team=>ORDER.filter(k=>ROLES[k].team===team).flatMap(k=>Array(Math.max(0,cnt(k))).fill(k)).map((k,i)=>`<i class="tok ${team}" title="${RN(k)}" style="animation-delay:${i*25}ms">${ico(k)}</i>`).join('');
+  $('#deck').innerHTML=[['m',t.m],['s',t.s],['t',t.t]].filter(x=>x[1]>0).map(x=>`<div class="grp">${grp(x[0])}</div>`).join('<span class="sep">vs</span>');
+  $('#modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m.id}" aria-pressed="${S.mode===m.id}" ${S.n<m.min?'disabled':''}><b>${l.m[m.id][0]}</b><span>${S.n<m.min?l.from(m.min):l.m[m.id][1]}</span></button>`).join('');
+  $('#roles').innerHTML=ORDER.filter(k=>k==='civ'||S.mode==='custom'||cnt(k)>0).map(k=>{
+    const r=ROLES[k],c=cnt(k),nm=RN(k);
+    const ctl=k==='civ'?`<span class="rest">${Math.max(0,c)} · ${l.rest}</span>`:`<div class="mini"><button data-k="${k}" data-d="-1" aria-label="${l.dec(nm)}" ${c<=0?'disabled':''}>−</button><output>${c}</output><button data-k="${k}" data-d="1" aria-label="${l.inc(nm)}" ${c>=LIM[k]||civ()<1?'disabled':''}>+</button></div>`;
+    return`<div class="rr"><i class="tok ${r.team}">${ico(k)}</i><div><b>${nm}</b><small>${TM(r.team)}</small></div>${ctl}</div>`;
+  }).join('');
+  const p=problem();$('#err').textContent=p;
+  $('#goSeq').disabled=$('#goAll').disabled=!!p;
+}
+
+function shuffle(a){const r=new Uint32Array(a.length);crypto.getRandomValues(r);for(let i=a.length-1;i>0;i--){const j=r[i]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function deal(){S.roles=shuffle(ORDER.flatMap(k=>Array(Math.max(0,cnt(k))).fill(k)));S.i=0;S.on=false;S.g=freshG()}
+
+const nextBtn=no=>`<button class="btn red" id="next">${no<S.n?L().next(no+1):L().finish}</button>`;
+function renderDeal(){
+  const b=$('#dealBox'),n=S.n,l=L();
+  const pips=`<div class="pips" aria-hidden="true">${S.roles.map((_,i)=>`<i class="${i<S.i?'done':i===S.i?'cur':''}"></i>`).join('')}</div>`;
+  if(S.i>=n){
+    const t=teams();
+    b.innerHTML=`<h1>${l.done}</h1>${pips}<div class="done"><div class="stack">${S.roles.slice(0,6).map(()=>`<i class="tok m" style="background:repeating-linear-gradient(45deg,#3a1219 0 6px,#2b0d13 6px 12px);border-color:#6b1c27;color:var(--red)">${ico('maf')}</i>`).join('')}</div>
+      <p class="hint">${l.doneTxt(n,t)}</p>
+      <div class="acts"><button class="btn red startG">${l.g.start}</button><button class="btn" id="toTable">${l.host}</button><button class="btn" id="reSeq">${l.reSeq}</button></div></div>`;
+    return;
+  }
+  const k=S.roles[S.i],r=ROLES[k],no=S.i+1;
+  b.innerHTML=`<h1>${l.pl(no,n)}</h1>${pips}
+    <p class="hint">${S.on?l.hintOn:l.hintOff(no)}</p>
+    <button class="card${S.on?' on':''}" id="card" aria-label="${S.on?l.aRole(RN(k)):l.aShow(no)}">
+      <div class="inner">
+        <div class="face back"><div class="seal">${ico('maf')}</div><div class="who">${l.who(no)}</div><div class="tap">${l.tap}</div></div>
+        <div class="face front ${r.team}"><span class="no">№${no}</span><svg class="ic" aria-hidden="true"><use href="#i-${r.ic}"/></svg><div class="rn">${RN(k)}</div><span class="tm">${TM(r.team)}</span><p>${RD(k)}</p></div>
+      </div>
+    </button>
+    <div class="acts">${S.on?nextBtn(no):`<button class="btn red" id="flip">${l.show}</button>`}</div>`;
+}
+
+function renderTable(){
+  $('#vTeam').setAttribute('aria-pressed',S.view==='team');$('#vNum').setAttribute('aria-pressed',S.view==='num');
+  const ps=S.roles.map((k,i)=>({k,no:i+1,r:ROLES[k]}));$('#lgS').hidden=!ps.some(p=>p.r.team==='s');
+  if(S.view==='team'){
+    $('#tBody').innerHTML=`<div class="teams">${['m','s','t'].map(tm=>{
+      const list=ps.filter(p=>p.r.team===tm).sort((a,b)=>ORDER.indexOf(a.k)-ORDER.indexOf(b.k)||a.no-b.no);
+      if(!list.length)return'';
+      return`<div class="team ${tm}"><h2>${TM(tm)}<span>${list.length}</span></h2>${list.map(p=>`<div class="pl"><span class="n">${p.no}</span>${ico(p.k)}<b>${RN(p.k)}</b></div>`).join('')}</div>`;
+    }).join('')}</div>`;
+  }else{
+    $('#tBody').innerHTML=`<div class="grid">${ps.map(p=>`<div class="mc ${p.r.team}"><span class="no">${p.no}</span>${ico(p.k)}<b>${RN(p.k)}</b></div>`).join('')}</div>`;
+  }
+}
+
+/* ---------- host mode: everything is derived from an event log ---------- */
+// night {t:'n',r,bt,mk,mn,hl,dc,sc,dead[]} · day {t:'d',r,out,dead[]} · removal {t:'k',r,at,no,dead[]}
+const ACT={hl:'doc',mn:'man',dc:'don',sc:'sher'};
+const NIGHT=[['bt','beau'],['mk','maf'],['mn','man'],['hl','doc'],['dc','don'],['sc','sher']];
+const roleOf=no=>S.roles[no-1];
+const actor=k=>S.roles.indexOf(k)+1;
+const pnr=no=>`${L().g.pn(no)} (${RN(roleOf(no))})`;
+function dmap(){const m={};S.g.log.forEach(e=>e.dead.forEach(no=>{if(!m[no])m[no]=e}));return m}
+function phase(){const l=S.g.log,d=l.filter(e=>e.t==='d').length,n=l.filter(e=>e.t==='n').length;return d===n?{ph:'d',r:d+1}:{ph:'n',r:n+1}}
+function aliveTeams(dm){const c={m:0,t:0,s:0};S.roles.forEach((k,i)=>{if(!dm[i+1])c[ROLES[k].team]++});return c}
+function winner(dm){
+  const c=aliveTeams(dm);
+  if(!c.m&&!c.t&&!c.s)return'x';
+  if(!c.m&&!c.s)return't';
+  if(c.m&&c.m>=c.t+c.s)return'm';
+  if(c.s&&!c.m&&c.t<=1)return's';
+  return'';
+}
+const blocked=(e,k)=>!!(e.bt&&ACT[k]&&e.bt===actor(ACT[k]));
+function resolve(e){
+  const eff=k=>e[k]&&!blocked(e,k)?e[k]:0,hl=eff('hl');
+  return{hl,dc:eff('dc'),sc:eff('sc'),dead:[...new Set([e.mk||0,eff('mn')].filter(x=>x&&x!==hl))]};
+}
+function canAct(a,dm){return a==='mk'?S.roles.some((k,i)=>ROLES[k].team==='m'&&!dm[i+1]):S.roles.some((k,i)=>k===(a==='bt'?'beau':ACT[a])&&!dm[i+1])}
+function opts(sel,dm){
+  return`<option value="0">${L().g.none}</option>`+S.roles.map((k,i)=>dm[i+1]?'':`<option value="${i+1}"${sel===i+1?' selected':''}>${L().g.pn(i+1)} · ${RN(k)}</option>`).join('');
+}
+
+function renderGame(){
+  const g=L().g,dm=dmap(),w=winner(dm),p=phase(),nd=S.g.nd,c=aliveTeams(dm);
+  $('#ph').className='ph '+(w?'x':p.ph);
+  $('#ph').innerHTML=`<svg aria-hidden="true"><use href="#i-${w?'maf':p.ph==='n'?'moon':'sun'}"/></svg><h1>${w?g.over:p.ph==='n'?g.night(p.r):g.day(p.r)}</h1>`;
+  const has=t=>S.roles.some(k=>ROLES[k].team===t);
+  $('#alive').innerHTML=['m','s','t'].filter(has).map(t=>`<span class="chip ${t}">${TM(t)}: ${c[t]}</span>`).join('');
+  $('#undo').disabled=!S.g.log.length;
+  // board: checks become badges, current night targets get a dashed outline
+  const bd={};
+  S.g.log.forEach(e=>{if(e.t!=='n')return;const r=resolve(e);
+    if(r.sc)(bd[r.sc]=bd[r.sc]||{}).sh=ROLES[roleOf(r.sc)].team==='m';
+    if(r.dc)(bd[r.dc]=bd[r.dc]||{}).dn=roleOf(r.dc)==='sher'});
+  const tg=new Set(!w&&p.ph==='n'?Object.values(nd).filter(Boolean):(!w&&S.g.dv?[S.g.dv]:[]));
+  $('#board').innerHTML=S.roles.map((k,i)=>{
+    const no=i+1,e=dm[no],b=bd[no]||{};
+    const st=e?(e.t==='n'?g.killed(e.r):e.t==='d'?g.voted(e.r):g.kicked):'';
+    const bdg=(b.sh!==undefined?`<span class="bdg ${b.sh?'bm':'bc'}">${b.sh?g.shM:g.shN}</span>`:'')+(b.dn!==undefined?`<span class="bdg ${b.dn?'bd':'bn'}">${b.dn?g.dnS:g.dnN}</span>`:'');
+    return`<div class="pc ${ROLES[k].team}${e?' dead':''}${tg.has(no)?' tg':''}"><span class="no">${no}</span>${ico(k)}<b>${RN(k)}</b>${st?`<span class="st">${st}</span>`:''}${bdg}</div>`;
+  }).join('');
+  // controls
+  let h='';
+  if(w){
+    h=`<div class="win ${w}"><h2>${g.win[w]}</h2><p>${g.why[w]}</p><div class="acts"><button class="btn red" id="again">${g.again}</button><button class="btn" id="newG">${g.newGame}</button></div></div>`;
+  }else if(p.ph==='n'){
+    h=`<h2>${g.night(p.r)}</h2>`+NIGHT.filter(([a])=>canAct(a,dm)).map(([a,rk])=>{
+      const v=nd[a]||0;let res='';
+      if(v&&blocked(nd,a))res=`<p class="res mute">${g.blocked}</p>`;
+      else if(v&&a==='sc'){const m=ROLES[roleOf(v)].team==='m';res=`<p class="res ${m?'bad':'ok'}">${g.pn(v)}: ${g.resSher(m)}</p>`}
+      else if(v&&a==='dc'){const s=roleOf(v)==='sher';res=`<p class="res ${s?'bad':'ok'}">${g.pn(v)}: ${g.resDon(s)}</p>`}
+      return`<div class="ar"><label for="a-${a}" class="${ROLES[rk].team}">${ico(rk)}${g.act[a]}</label><select id="a-${a}" data-a="${a}">${opts(v,dm)}</select>${res}</div>`;
+    }).join('');
+    const r=resolve(nd),list=r.dead.map(pnr).join(', ');
+    const sv=r.hl&&(nd.mk===r.hl||(nd.mn===r.hl&&!blocked(nd,'mn')))?`<small>${g.saved(g.pn(r.hl))}</small>`:'';
+    h+=`<div class="out">${g.morning}: ${r.dead.length?g.willDie(list,r.dead.length):g.nobodyDies}.${sv}</div><button class="btn red wide" id="endN">${g.endNight}</button><p class="note">${g.rules}</p>`;
+  }else{
+    const ln=S.g.log.filter(e=>e.t==='n'&&e.r===p.r-1).pop();
+    h=`<h2>${g.day(p.r)}</h2><div class="out">${p.r===1?g.intro:ln&&ln.dead.length?g.diedNight(ln.dead.map(pnr).join(', ')):g.quietNight}</div>
+      <div class="ar"><label for="dv">${g.vote}</label><select id="dv">${opts(S.g.dv,dm)}</select></div>
+      <button class="btn red wide" id="endD" style="margin-top:12px">${g.endDay}</button><p class="note">${g.dayNote}</p>`;
+  }
+  if(!w)h+=`<div class="kick"><label class="lbl" for="kSel">${g.kickL}</label><select id="kSel">${opts(0,dm)}</select><button class="btn sm" id="kickB">${g.kick}</button></div>`;
+  $('#ctl').innerHTML=h;
+  renderHist();
+}
+
+function renderHist(){
+  const g=L().g,sec={};
+  S.g.log.forEach(e=>{
+    const key=(e.t==='k'?e.at:e.t)+e.r;const s=sec[key]=sec[key]||{ph:e.t==='k'?e.at:e.t,r:e.r,li:[]};
+    if(e.t==='n'){
+      const tag=a=>blocked(e,a)?g.bl:'';
+      if(e.bt)s.li.push(g.hBeau(pnr(e.bt)));
+      if(e.mk)s.li.push(g.hShot(pnr(e.mk)));
+      if(e.mn)s.li.push(g.hMan(pnr(e.mn))+tag('mn'));
+      if(e.hl)s.li.push(g.hHeal(pnr(e.hl))+tag('hl'));
+      if(e.dc)s.li.push(g.hDon(pnr(e.dc),g.resDon(roleOf(e.dc)==='sher'))+tag('dc'));
+      if(e.sc)s.li.push(g.hSher(pnr(e.sc),g.resSher(ROLES[roleOf(e.sc)].team==='m'))+tag('sc'));
+      s.li.push('<b>'+(e.dead.length?g.hDead(e.dead.map(pnr).join(', ')):g.hNoDead)+'</b>');
+    }else if(e.t==='d')s.li.push('<b>'+(e.out?g.hVote(pnr(e.out)):g.hNoVote)+'</b>');
+    else s.li.push(`<span class="k">${g.hKick(pnr(e.no))}</span>`);
+  });
+  const rounds={};Object.values(sec).forEach(s=>(rounds[s.r]=rounds[s.r]||[]).push(s));
+  const keys=Object.keys(rounds).map(Number).sort((a,b)=>a-b);
+  $('#hist').innerHTML=keys.length?keys.map(r=>`<div class="rd">${rounds[r].sort((a,b)=>a.ph==='d'?-1:b.ph==='d'?1:0).map(s=>`<h3 class="${s.ph}"><svg aria-hidden="true"><use href="#i-${s.ph==='n'?'moon':'sun'}"/></svg>${s.ph==='n'?g.night(s.r):g.day(s.r)}</h3><ul>${s.li.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</div>`).join(''):`<p class="empty">${g.histEmpty}</p>`;
+}
+
+function render(){
+  if(S.scr==='setup')renderSetup();if(S.scr==='deal')renderDeal();if(S.scr==='table')renderTable();if(S.scr==='game')renderGame();
+  $('#goBack').hidden=!(S.g.on&&S.roles.length);
+  document.querySelectorAll('.startG').forEach(b=>b.textContent=S.g.on?L().g.resume:L().g.start);
+  persist();
+}
+function show(scr){
+  S.scr=scr;
+  ['setup','deal','table','game'].forEach(id=>$('#'+id).hidden=id!==scr);
+  $('#toSetup').hidden=scr==='setup';
+  render();window.scrollTo(0,0);
+}
+
+document.querySelector('.lang').onclick=e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)};
+$('#nMinus').onclick=()=>setN(S.n-1);
+$('#nPlus').onclick=()=>setN(S.n+1);
+$('#nRange').oninput=e=>setN(+e.target.value);
+$('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)setMode(b.dataset.m)};
+$('#roles').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)bump(b.dataset.k,+b.dataset.d)};
+$('#goSeq').onclick=()=>{deal();show('deal')};
+$('#goAll').onclick=()=>{deal();S.view='team';show('table')};
+$('#toSetup').onclick=()=>show('setup');
+$('#reAll').onclick=()=>{deal();render()};
+$('#vTeam').onclick=()=>{S.view='team';render()};
+$('#vNum').onclick=()=>{S.view='num';render()};
+$('#goBack').onclick=()=>show('game');
+document.addEventListener('click',e=>{if(e.target.closest('.startG')){S.g.on=true;show('game')}});
+$('#dealBox').onclick=e=>{
+  const id=e.target.closest('button')?.id;
+  if(id==='flip'||(id==='card'&&!S.on)){S.on=true;$('#card').classList.add('on');flipped()}
+  else if(id==='next'||(id==='card'&&S.on)){S.i++;S.on=false;render();$('#card')?.focus()}
+  else if(id==='toTable'){S.view='team';show('table')}
+  else if(id==='reSeq'){deal();render()}
+};
+$('#game').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.a){S.g.nd={...S.g.nd,[t.dataset.a]:+t.value};render();$('#a-'+t.dataset.a)?.focus()}
+  else if(t.id==='dv'){S.g.dv=+t.value;render();$('#dv')?.focus()}
+});
+$('#game').addEventListener('click',e=>{
+  const id=e.target.closest('button')?.id,p=phase();
+  if(id==='endN'){
+    const dm=dmap(),e2={t:'n',r:p.r,dead:[]};
+    NIGHT.forEach(([a])=>{if(canAct(a,dm)&&S.g.nd[a])e2[a]=S.g.nd[a]});
+    e2.dead=resolve(e2).dead;S.g.log.push(e2);S.g.nd={};render();window.scrollTo(0,0);
+  }else if(id==='endD'){
+    const out=S.g.dv||0;S.g.log.push({t:'d',r:p.r,out,dead:out?[out]:[]});S.g.dv=0;render();window.scrollTo(0,0);
+  }else if(id==='kickB'){
+    const no=+$('#kSel').value;if(no){S.g.log.push({t:'k',r:p.r,at:p.ph,no,dead:[no]});
+      for(const a in S.g.nd)if(S.g.nd[a]===no)S.g.nd[a]=0;if(S.g.dv===no)S.g.dv=0;render()}
+  }else if(id==='undo'){
+    const ev=S.g.log.pop();if(!ev)return;
+    if(ev.t==='n'){const nd={};NIGHT.forEach(([a])=>{if(ev[a])nd[a]=ev[a]});S.g.nd=nd}
+    if(ev.t==='d')S.g.dv=ev.out||0;
+    render();
+  }else if(id==='again'){deal();S.g.on=true;render()}
+  else if(id==='newG'){S.g.on=false;show('setup')}
+});
+// let the flip animate in place, then swap the hint and the button
+function flipped(){
+  const l=L(),no=S.i+1;
+  document.querySelector('#dealBox .hint').textContent=l.hintOn;
+  $('#card').setAttribute('aria-label',l.aRole(RN(S.roles[S.i])));
+  document.querySelector('#dealBox .acts').innerHTML=nextBtn(no);
+}
+
+function start(d){
+  S=d&&d.scr?{...fresh(),...d}:load();
+  if(!T[S.lang])S.lang=guessLang();
+  if(!(S.n>=MIN&&S.n<=MAX)){S.n=Math.min(MAX,Math.max(MIN,S.n||10));const md=MODES.find(x=>x.id===S.mode)||MODES[1];S.mode=md.id;if(md.make)S.counts=md.make(S.n);S.scr='setup'}
+  if(S.scr!=='setup'&&!S.roles.length)S.scr='setup';
+  applyLang();show(S.scr);
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
