@@ -40,7 +40,9 @@
 - **Ніч**: для кожної живої активної ролі ведучий обирає ціль — красуня, мафія, маніяк, лікар, дон, шериф. Застосунок одразу показує результати перевірок і хто загине вранці.
   - Лікар рятує і від пострілу мафії, і від маніяка.
   - Красуня скасовує нічну дію гравця, якого відвідала.
-- **День**: звіт про минулу ніч і вибір гравця, якого вигнали голосуванням.
+- **День**: звіт про минулу ніч, список висунутих на голосування й вибір гравця, якого вигнали.
+  - Висунуті записуються в порядку висунення разом з тим, хто висунув; для кожного можна вказати кількість голосів (не більше, ніж лишилось у живих гравців з урахуванням уже відданих) і одним натиском позначити його вигнаним.
+  - На дошці висунуті мають позначку «Висунутий 1», «Висунутий 2»…, а в історії дня зберігається весь список із голосами.
 - **Вилучення гравця** у будь-який момент (фоли, вихід з гри).
 - **Дошка гравців**: вибулі сірі з причиною («вбитий у ніч 2», «вигнаний у день 1»), на перевірених — позначки «Шериф: мафія / чистий», «Дон: шериф / не шериф».
 - **Історія гри** по раундах: хто кого відвідав, у кого стріляли, кого лікували, результати перевірок, хто загинув або був вигнаний.
@@ -58,6 +60,6 @@
 
 ## English
 
-A single-file web app for the party game Mafia. Pick 6–20 players and a mode (Simple, Classic, Night city, Chaos or Custom), then deal roles one by one on a single device or to everyone at once. Host mode then tracks the game day by day: night actions (beauty, mafia, maniac, doctor, don and sheriff checks), deaths, votes and removals, a round-by-round history, undo, and automatic win detection for the town, the mafia or the maniac. UI in Ukrainian and English; state is kept in `localStorage`.
+A single-file web app for the party game Mafia. Pick 6–20 players and a mode (Simple, Classic, Night city, Chaos or Custom), then deal roles one by one on a single device or to everyone at once. Host mode then tracks the game day by day: night actions (beauty, mafia, maniac, doctor, don and sheriff checks), deaths, nominations in order (who nominated whom, vote counts), votes and removals, a round-by-round history, undo, and automatic win detection for the town, the mafia or the maniac. UI in Ukrainian and English; state is kept in `localStorage`.
 
 Just open `MafiaRoleDealer.html` in a browser — no build, no dependencies.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Роздача ролей у Мафію</title>
-<meta name="claude:search" content="Застосунок для роздачі ролей у настільну гру Мафія. Оберіть кількість гравців від 6 до 20 і режим з набором ролей, потім роздавайте карти по черзі або всім одразу. Режим ведучого веде ночі й дні: вбиті, вигнані, перевірки дона й шерифа, історія раундів і підрахунок перемоги. Темний нуарний стіл з картами: мафія червона, мирні жителі сині, маніяк фіолетовий. Інтерфейс українською або англійською (Mafia role dealer).">
+<meta name="claude:search" content="Застосунок для роздачі ролей у настільну гру Мафія. Оберіть кількість гравців від 6 до 20 і режим з набором ролей, потім роздавайте карти по черзі або всім одразу. Режим ведучого веде ночі й дні: вбиті, вигнані, висунуті на голосування, перевірки дона й шерифа, історія раундів і підрахунок перемоги. Темний нуарний стіл з картами: мафія червона, мирні жителі сині, маніяк фіолетовий. Інтерфейс українською або англійською (Mafia role dealer).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -184,6 +184,24 @@ select{min-height:44px;font:inherit;font-size:16px;background:var(--bg);color:va
 .out small{display:block;color:var(--mute);font-weight:600;font-size:14px}
 .ctl .btn.wide{width:100%;min-height:52px;font-size:17px}
 .note{color:var(--mute);font-size:14px;margin:12px 0 0;line-height:1.4}
+.nom{margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.nom h3{font-family:Oswald,sans-serif;font-size:19px;font-weight:700;margin:0 0 8px}
+.nl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.ni{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 10px}
+.ni.sel{box-shadow:inset 0 0 0 2px var(--red)}
+.ni .o{font-family:Oswald,sans-serif;font-size:28px;font-weight:700;color:#ffd25e;text-align:center}
+.ni b{display:block;line-height:1.2}
+.ni small{display:block;color:var(--mute);font-size:13px}
+.ni .vt{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ni .vt label{font-size:14px;color:var(--mute);font-weight:700}
+.ni input{width:76px;min-height:44px;font:inherit;font-size:16px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.ni .x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-size:20px;line-height:1}
+.na{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.na label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:700}
+.na .btn{grid-column:1/-1}
+.empty.sm{font-size:14px;margin:0 0 10px}
+.bdg.bv{background:#ffd25e;color:#1a1200}
+.rd ol{margin:2px 0 4px;padding-left:22px}
 .kick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .kick .lbl{grid-column:1/-1;margin:0;font-weight:700;color:var(--mute);font-size:14px}
 .win{border-radius:16px;padding:20px;border:2px solid}
@@ -382,6 +400,8 @@ T.uk.g={
   shM:'Шериф: мафія',shN:'Шериф: чистий',dnS:'Дон: шериф',dnN:'Дон: не шериф',
   rules:'Лікар рятує і від мафії, і від маніяка. Красуня скасовує нічну дію гравця, якого відвідала.',
   dayNote:'Обговорення, потім голосування. Якщо нікого не вигнали — залиште «нікого».',
+  nomT:'Висунуті на голосування',nomWho:'Кого висувають',nomBy:'Хто висуває',nomAdd:'Висунути',nomNone:'Ще нікого не висунули.',left:(l,a)=>`Голосів лишилось: ${l} з ${a} (по одному на кожного живого гравця)`,notSet:'—',
+  byL:a=>`висунув ${a}`,votes:'Голоси',votesN:v=>`голосів: ${v}`,outB:'Вигнати',rm:n=>`Прибрати ${n} з висунутих`,bNom:i=>`Висунутий ${i}`,hNom:'Висунуті на голосування:',
   histEmpty:'Поки порожньо: триває перший день.',intro:'Перший день — знайомство: кожен гравець представляється. Голосування в цей день можна пропустити.',
   hBeau:a=>`Красуня відвідала ${a}`,hShot:a=>`Мафія стріляла в ${a}`,hMan:a=>`Маніяк напав на ${a}`,hHeal:a=>`Лікар лікував ${a}`,
   hDon:(a,r)=>`Дон перевірив ${a}: ${r}`,hSher:(a,r)=>`Шериф перевірив ${a}: ${r}`,bl:' (скасовано красунею)',
@@ -403,6 +423,8 @@ T.en.g={
   shM:'Sheriff: mafia',shN:'Sheriff: clean',dnS:'Don: sheriff',dnN:'Don: not sheriff',
   rules:'The doctor saves from both the mafia and the maniac. The beauty cancels the night action of the player she visits.',
   dayNote:'Discussion, then the vote. If nobody was voted out, leave “nobody”.',
+  nomT:'Nominated for the vote',nomWho:'Nominee',nomBy:'Nominated by',nomAdd:'Nominate',nomNone:'Nobody nominated yet.',left:(l,a)=>`Votes left: ${l} of ${a} (one per living player)`,notSet:'—',
+  byL:a=>`nominated by ${a}`,votes:'Votes',votesN:v=>`votes: ${v}`,outB:'Vote out',rm:n=>`Remove ${n} from the nominees`,bNom:i=>`Nominee ${i}`,hNom:'Nominated for the vote:',
   histEmpty:'Nothing yet: the first day is still on.',intro:'Day one is for introductions: every player introduces themselves. The vote can be skipped today.',
   hBeau:a=>`Beauty visited ${a}`,hShot:a=>`Mafia shot ${a}`,hMan:a=>`Maniac attacked ${a}`,hHeal:a=>`Doctor healed ${a}`,
   hDon:(a,r)=>`Don checked ${a}: ${r}`,hSher:(a,r)=>`Sheriff checked ${a}: ${r}`,bl:' (cancelled by the beauty)',
@@ -419,7 +441,7 @@ const get=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o);
 
 let S;
 function guessLang(){try{const l=localStorage.getItem('mafia-lang');if(T[l])return l}catch(e){}return /^(uk|ru|be)/i.test(navigator.language||'')?'uk':'en'}
-const freshG=()=>({on:false,log:[],nd:{},dv:0});
+const freshG=()=>({on:false,log:[],nd:{},dv:0,nm:[]});
 const fresh=()=>({scr:'setup',n:10,mode:'classic',counts:MODES[1].make(10),roles:[],i:0,on:false,view:'team',lang:guessLang(),g:freshG()});
 function load(){
   let st=fresh();
@@ -573,11 +595,12 @@ function renderGame(){
   S.g.log.forEach(e=>{if(e.t!=='n')return;const r=resolve(e);
     if(r.sc)(bd[r.sc]=bd[r.sc]||{}).sh=ROLES[roleOf(r.sc)].team==='m';
     if(r.dc)(bd[r.dc]=bd[r.dc]||{}).dn=roleOf(r.dc)==='sher'});
+  const nmi={};if(!w&&p.ph==='d')S.g.nm.forEach((x,i)=>nmi[x.no]=i+1);
   const tg=new Set(!w&&p.ph==='n'?Object.values(nd).filter(Boolean):(!w&&S.g.dv?[S.g.dv]:[]));
   $('#board').innerHTML=S.roles.map((k,i)=>{
     const no=i+1,e=dm[no],b=bd[no]||{};
     const st=e?(e.t==='n'?g.killed(e.r):e.t==='d'?g.voted(e.r):g.kicked):'';
-    const bdg=(b.sh!==undefined?`<span class="bdg ${b.sh?'bm':'bc'}">${b.sh?g.shM:g.shN}</span>`:'')+(b.dn!==undefined?`<span class="bdg ${b.dn?'bd':'bn'}">${b.dn?g.dnS:g.dnN}</span>`:'');
+    const bdg=(b.sh!==undefined?`<span class="bdg ${b.sh?'bm':'bc'}">${b.sh?g.shM:g.shN}</span>`:'')+(b.dn!==undefined?`<span class="bdg ${b.dn?'bd':'bn'}">${b.dn?g.dnS:g.dnN}</span>`:'')+(nmi[no]?`<span class="bdg bv">${g.bNom(nmi[no])}</span>`:'');
     return`<div class="pc ${ROLES[k].team}${e?' dead':''}${tg.has(no)?' tg':''}"><span class="no">${no}</span>${ico(k)}<b>${RN(k)}</b>${st?`<span class="st">${st}</span>`:''}${bdg}</div>`;
   }).join('');
   // controls
@@ -598,12 +621,23 @@ function renderGame(){
   }else{
     const ln=S.g.log.filter(e=>e.t==='n'&&e.r===p.r-1).pop();
     h=`<h2>${g.day(p.r)}</h2><div class="out">${p.r===1?g.intro:ln&&ln.dead.length?g.diedNight(ln.dead.map(pnr).join(', ')):g.quietNight}</div>
+      ${nomPanel(g,dm)}
       <div class="ar"><label for="dv">${g.vote}</label><select id="dv">${opts(S.g.dv,dm)}</select></div>
       <button class="btn red wide" id="endD" style="margin-top:12px">${g.endDay}</button><p class="note">${g.dayNote}</p>`;
   }
   if(!w)h+=`<div class="kick"><label class="lbl" for="kSel">${g.kickL}</label><select id="kSel">${opts(0,dm)}</select><button class="btn sm" id="kickB">${g.kick}</button></div>`;
   $('#ctl').innerHTML=h;
   renderHist();
+}
+
+const voters=dm=>S.roles.filter((k,i)=>!dm[i+1]).length;
+function nomPanel(g,dm){
+  const nm=S.g.nm,taken=new Set(nm.map(x=>x.no)),va=voters(dm),used=nm.reduce((a,x)=>a+(x.v||0),0);
+  const list=nm.length?`<ol class="nl">${nm.map((x,i)=>`<li class="ni${S.g.dv===x.no?' sel':''}"><span class="o">${i+1}</span><div><b>${pnr(x.no)}</b>${x.by?`<small>${g.byL(g.pn(x.by))}</small>`:''}</div><button class="x" data-rm="${i}" aria-label="${g.rm(g.pn(x.no))}">×</button>
+    <div class="vt"><label for="v-${i}">${g.votes}</label><input type="number" id="v-${i}" data-v="${i}" min="0" max="${Math.max(0,va-used)+(x.v||0)}" inputmode="numeric" value="${x.v||''}"><button class="btn sm" data-out="${x.no}">${g.outB}</button></div></li>`).join('')}</ol>`:`<p class="empty sm">${g.nomNone}</p>`;
+  const who=`<option value="0">—</option>`+S.roles.map((k,i)=>dm[i+1]||taken.has(i+1)?'':`<option value="${i+1}">${g.pn(i+1)} · ${RN(k)}</option>`).join('');
+  const by=`<option value="0">${g.notSet}</option>`+S.roles.map((k,i)=>dm[i+1]?'':`<option value="${i+1}">${g.pn(i+1)}</option>`).join('');
+  return`<div class="nom"><h3>${g.nomT}</h3>${list}${nm.length?`<p class="empty sm" id="vLeft">${g.left(Math.max(0,va-used),va)}</p>`:''}<div class="na"><label>${g.nomWho}<select id="nomW">${who}</select></label><label>${g.nomBy}<select id="nomB">${by}</select></label><button class="btn sm" id="nomA">${g.nomAdd}</button></div></div>`;
 }
 
 function renderHist(){
@@ -619,7 +653,10 @@ function renderHist(){
       if(e.dc)s.li.push(g.hDon(pnr(e.dc),g.resDon(roleOf(e.dc)==='sher'))+tag('dc'));
       if(e.sc)s.li.push(g.hSher(pnr(e.sc),g.resSher(ROLES[roleOf(e.sc)].team==='m'))+tag('sc'));
       s.li.push('<b>'+(e.dead.length?g.hDead(e.dead.map(pnr).join(', ')):g.hNoDead)+'</b>');
-    }else if(e.t==='d')s.li.push('<b>'+(e.out?g.hVote(pnr(e.out)):g.hNoVote)+'</b>');
+    }else if(e.t==='d'){
+      if(e.nm&&e.nm.length)s.li.push(g.hNom+`<ol>${e.nm.map(x=>`<li>${pnr(x.no)}${x.by?', '+g.byL(g.pn(x.by)):''}${x.v?' · '+g.votesN(x.v):''}</li>`).join('')}</ol>`);
+      s.li.push('<b>'+(e.out?g.hVote(pnr(e.out)):g.hNoVote)+'</b>');
+    }
     else s.li.push(`<span class="k">${g.hKick(pnr(e.no))}</span>`);
   });
   const rounds={};Object.values(sec).forEach(s=>(rounds[s.r]=rounds[s.r]||[]).push(s));
@@ -665,22 +702,30 @@ $('#game').addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.a){S.g.nd={...S.g.nd,[t.dataset.a]:+t.value};render();$('#a-'+t.dataset.a)?.focus()}
   else if(t.id==='dv'){S.g.dv=+t.value;render();$('#dv')?.focus()}
+  else if(t.dataset.v){const x=S.g.nm[+t.dataset.v];if(x){
+    // one vote per living player: cap by what the other nominees have already used
+    const other=S.g.nm.reduce((a,y)=>y===x?a:a+(y.v||0),0);
+    x.v=Math.min(Math.max(0,Math.round(+t.value)||0),Math.max(0,voters(dmap())-other));
+    const f=document.activeElement?.id;render();if(f)$('#'+f)?.focus();}}
 });
 $('#game').addEventListener('click',e=>{
-  const id=e.target.closest('button')?.id,p=phase();
+  const bt=e.target.closest('button'),id=bt?.id,p=phase();
+  if(bt&&bt.dataset.rm){S.g.nm.splice(+bt.dataset.rm,1);render();return}
+  if(bt&&bt.dataset.out){S.g.dv=+bt.dataset.out;render();return}
+  if(id==='nomA'){const no=+$('#nomW').value;if(no&&!S.g.nm.some(x=>x.no===no)){S.g.nm.push({no,by:+$('#nomB').value||0,v:0});render();$('#nomW')?.focus()}return}
   if(id==='endN'){
     const dm=dmap(),e2={t:'n',r:p.r,dead:[]};
     NIGHT.forEach(([a])=>{if(canAct(a,dm)&&S.g.nd[a])e2[a]=S.g.nd[a]});
     e2.dead=resolve(e2).dead;S.g.log.push(e2);S.g.nd={};render();window.scrollTo(0,0);
   }else if(id==='endD'){
-    const out=S.g.dv||0;S.g.log.push({t:'d',r:p.r,out,dead:out?[out]:[]});S.g.dv=0;render();window.scrollTo(0,0);
+    const out=S.g.dv||0;S.g.log.push({t:'d',r:p.r,out,dead:out?[out]:[],nm:S.g.nm.map(x=>({...x}))});S.g.dv=0;S.g.nm=[];render();window.scrollTo(0,0);
   }else if(id==='kickB'){
     const no=+$('#kSel').value;if(no){S.g.log.push({t:'k',r:p.r,at:p.ph,no,dead:[no]});
-      for(const a in S.g.nd)if(S.g.nd[a]===no)S.g.nd[a]=0;if(S.g.dv===no)S.g.dv=0;render()}
+      for(const a in S.g.nd)if(S.g.nd[a]===no)S.g.nd[a]=0;if(S.g.dv===no)S.g.dv=0;S.g.nm=S.g.nm.filter(x=>x.no!==no);render()}
   }else if(id==='undo'){
     const ev=S.g.log.pop();if(!ev)return;
     if(ev.t==='n'){const nd={};NIGHT.forEach(([a])=>{if(ev[a])nd[a]=ev[a]});S.g.nd=nd}
-    if(ev.t==='d')S.g.dv=ev.out||0;
+    if(ev.t==='d'){S.g.dv=ev.out||0;S.g.nm=(ev.nm||[]).map(x=>({...x}))}
     render();
   }else if(id==='again'){deal();S.g.on=true;render()}
   else if(id==='newG'){S.g.on=false;show('setup')}
@@ -696,6 +741,7 @@ function flipped(){
 function start(d){
   S=d&&d.scr?{...fresh(),...d}:load();
   if(!T[S.lang])S.lang=guessLang();
+  S.g={...freshG(),...S.g};if(!Array.isArray(S.g.nm))S.g.nm=[];
   if(!(S.n>=MIN&&S.n<=MAX)){S.n=Math.min(MAX,Math.max(MIN,S.n||10));const md=MODES.find(x=>x.id===S.mode)||MODES[1];S.mode=md.id;if(md.make)S.counts=md.make(S.n);S.scr='setup'}
   if(S.scr!=='setup'&&!S.roles.length)S.scr='setup';
   applyLang();show(S.scr);
