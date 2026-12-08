@@ -29,6 +29,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .top{display:flex;align-items:center;gap:12px;padding-block:14px;border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px;font-family:Oswald,sans-serif;font-size:22px;font-weight:700;margin-right:auto}
 .logo svg{width:34px;height:34px;color:var(--red)}
+.logo{background:none;border:0;padding:4px 6px;margin-left:-6px;border-radius:10px;cursor:pointer;color:inherit;font-family:Oswald,sans-serif}
+.logo:hover span{color:var(--red)}
 .logo small{font:600 14px Manrope,sans-serif;color:var(--mute)}
 .btn{min-height:48px;padding:10px 20px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,background .15s}
 .btn:hover{background:#2b1b1f}
@@ -58,6 +60,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px;padding-block:28px 48px}
 .panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px}
 .panel+.panel{margin-top:20px}
+.lcol{display:flex;flex-direction:column}
+.lcol>.panel:last-child{flex:1}
+.cols>.panel{display:flex;flex-direction:column}
+.cols>.panel .go{margin-top:auto;padding-top:16px}
 .lbl{display:block;font-weight:800;margin-bottom:12px}
 .step{display:flex;align-items:center;gap:14px}
 .step output{font-family:Oswald,sans-serif;font-size:56px;font-weight:700;line-height:1;width:2ch;text-align:center}
@@ -249,7 +255,7 @@ select{min-height:44px;font:inherit;font-size:16px;background:var(--bg);color:va
 </svg>
 
 <header class="band top">
-  <div class="logo"><svg><use href="#i-hat"/></svg><span data-t="brand">Mafia</span> <small data-t="sub"></small></div>
+  <button class="logo" id="home" data-ta="homeA"><svg aria-hidden="true"><use href="#i-hat"/></svg><span data-t="brand">Mafia</span> <small data-t="sub"></small></button>
   <div class="seg lang" role="group" aria-label="Language / Мова"><button data-lang="en" lang="en">EN</button><button data-lang="uk" lang="uk">UA</button></div>
   <button class="btn sm" id="toSetup" data-t="back" hidden></button>
 </header>
@@ -264,7 +270,7 @@ select{min-height:44px;font:inherit;font-size:16px;background:var(--bg);color:va
       </div>
     </div>
     <div class="band"><div class="wrap cols">
-      <div>
+      <div class="lcol">
         <div class="panel">
           <span class="lbl" id="nLbl" data-t="players"></span>
           <div class="step" role="group" aria-labelledby="nLbl">
@@ -336,7 +342,7 @@ const MODES=[
 const ukPl=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c};
 const T={
   uk:{
-    title:'Роздача ролей у Мафію',brand:'Мафія',sub:'роздача ролей',back:'← Налаштування',
+    title:'Роздача ролей у Мафію',homeA:'На головну',brand:'Мафія',sub:'роздача ролей',back:'← Налаштування',
     h:'Хто сьогодні за столом',deck:'Склад гри',players:'Кількість гравців',less:'Менше гравців',more:'Більше гравців',
     mode:'Режим',roles:'Ролі в цій грі',goSeq:'Роздавати по черзі',goAll:'Роздати всім одразу',
     tTitle:'Ролі гравців',view:'Вигляд',byTeam:'За командами',byNum:'За номерами',reAll:'Перероздати',
@@ -366,7 +372,7 @@ const T={
     }
   },
   en:{
-    title:'Mafia Role Dealer',brand:'Mafia',sub:'role dealer',back:'← Setup',
+    title:'Mafia Role Dealer',homeA:'Home',brand:'Mafia',sub:'role dealer',back:'← Setup',
     h:'Who’s at the table tonight',deck:'Game line-up',players:'Number of players',less:'Fewer players',more:'More players',
     mode:'Mode',roles:'Roles in this game',goSeq:'Deal one by one',goAll:'Deal to everyone at once',
     tTitle:'Player roles',view:'View',byTeam:'By team',byNum:'By number',reAll:'Reshuffle',
@@ -729,6 +735,7 @@ $('#roles').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)b
 $('#goSeq').onclick=()=>{deal();show('deal')};
 $('#goAll').onclick=()=>{deal();S.view='team';show('table')};
 $('#toSetup').onclick=()=>show('setup');
+$('#home').onclick=()=>show('setup');
 $('#reAll').onclick=()=>{deal();render()};
 $('#vTeam').onclick=()=>{S.view='team';render()};
 $('#vNum').onclick=()=>{S.view='num';render()};
