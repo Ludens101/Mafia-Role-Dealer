@@ -4,7 +4,7 @@ A web app for the Mafia party game: deals roles and helps the host run the game.
 
 ## Getting started
 
-Open `MafiaRoleDealer.html` in a browser.
+Play online: https://ludens101.github.io/Mafia-Role-Dealer/ — or open `index.html` locally in a browser.
 
 ## Features
 
@@ -31,4 +31,4 @@ Open `MafiaRoleDealer.html` in a browser.
 
 ## Українською
 
-Веб-застосунок для гри «Мафія»: роздає ролі (6–20 гравців, кілька режимів) і допомагає ведучому відстежувати дні, ночі, перевірки, висунутих на голосування, вибулих гравців і переможця. Відкрийте `MafiaRoleDealer.html` у браузері.
+Веб-застосунок для гри «Мафія»: роздає ролі (6–20 гравців, кілька режимів) і допомагає ведучому відстежувати дні, ночі, перевірки, висунутих на голосування, вибулих гравців і переможця. Грати онлайн: https://ludens101.github.io/Mafia-Role-Dealer/ (або відкрийте `index.html` у браузері).
