@@ -22,8 +22,9 @@ Play online: https://ludens101.github.io/Mafia-Role-Dealer/ — or open `index.h
 - **Dealing:** one by one (each player reveals their own card) or to everyone at once.
 - **Host mode:**
   - rounds: Day 1 (introductions) → Night 1 → Day 2 → …;
-  - night actions and don/sheriff checks;
-  - nominations in order, with vote counts;
+  - night actions and don/sheriff checks — every choice is required from night 1 on;
+  - nominations in order, with vote counts; from day 2 on the vote result must be chosen;
+  - tied votes: if a majority agrees, all tied players are voted out at once;
   - killed, voted-out and removed players;
   - round history and undo;
   - automatic win detection.
