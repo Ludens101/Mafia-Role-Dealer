@@ -8,7 +8,7 @@ Play online: https://ludens101.github.io/Mafia-Role-Dealer/ — or open `index.h
 
 ## Features
 
-- **Players:** 6 to 20.
+- **Players:** 6 to 20, with optional names for each seat number (editable during the game on the cards and in the host table).
 - **Modes:**
 
   | Mode | Roles | Min. players |

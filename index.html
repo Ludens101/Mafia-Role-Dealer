@@ -61,6 +61,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px}
 .panel+.panel{margin-top:20px}
 .lcol{display:flex;flex-direction:column}
+.names{grid-column:1/-1}
+.names summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.names summary small{color:var(--mute);font-weight:600}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:12px}
+.ngrid label{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:8px;font-family:Oswald,sans-serif;font-size:20px;font-weight:700}
+.ngrid input{min-height:44px;font:16px Manrope,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+.names .btn{margin-top:12px}
+.pname{font-family:Oswald,sans-serif;font-size:clamp(22px,3vw,28px);font-weight:500;margin:-8px 0 0;color:#ffd25e;overflow-wrap:anywhere}
+.back .nm{font-size:18px;color:#ffd25e;font-weight:700;overflow-wrap:anywhere;text-align:center}
+.nmx{display:block;font-size:13px;font-weight:700;opacity:.85;overflow-wrap:anywhere;line-height:1.2}
+.en{background:none;border:1px dashed transparent;color:inherit;font:700 13px Manrope,sans-serif;min-height:36px;padding:2px 8px;border-radius:8px;cursor:pointer;opacity:.85;overflow-wrap:anywhere;max-width:100%;line-height:1.2}
+.en:hover,.en:focus-visible{border-color:currentColor;opacity:1}
+.en.add{opacity:.5;font-weight:600}
+.nin{width:100%;min-height:36px;font:16px Manrope,sans-serif;padding:4px 8px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--ink);margin-top:2px}
+.pl b{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+.pl .nin{max-width:220px}
 .lcol>.panel:last-child{flex:1}
 .cols>.panel{display:flex;flex-direction:column}
 .cols>.panel .go{margin-top:auto;padding-top:16px}
@@ -296,6 +312,10 @@ select{min-height:44px;font:inherit;font-size:16px;background:var(--bg);color:va
           <button class="btn" id="goBack" data-t="g.resume" hidden></button>
         </div>
       </div>
+      <details class="panel names" id="namesBox"><summary><span data-t="names"></span><small id="nCount"></small></summary>
+        <div class="ngrid" id="ngrid"></div>
+        <button class="btn sm" id="clearN" data-t="clearN"></button>
+      </details>
     </div></div>
   </section>
 
@@ -352,8 +372,8 @@ const T={
     e1:'Ролей більше, ніж гравців — приберіть зайві.',e2:'Потрібна хоча б одна мафія.',e3:'Мафії має бути менше, ніж мирних.',
     done:'Ролі роздано',doneTxt:(n,t)=>`Усі ${n} гравців отримали карти: ${t.m} мафії, ${t.t} мирних${t.s?`, ${t.s} маніяк`:''}. Починається перший день — знайомство.`,
     host:'Таблиця ведучого',reSeq:'Перероздати по черзі',
-    pl:(no,n)=>`Гравець ${no} з ${n}`,who:no=>`Гравець ${no}`,
-    hintOn:'Запам’ятайте роль і сховайте карту.',hintOff:no=>`Передайте пристрій гравцю №${no}. Інші не підглядають.`,
+    names:'Імена гравців (необов’язково)',addName:'+ ім’я',editA:no=>`Змінити ім’я гравця ${no}`,clearN:'Очистити імена',nameA:no=>`Ім’я гравця ${no}`,namePh:'Ім’я',nSet:c=>`вказано: ${c}`,pl:(no,n)=>`Гравець ${no} з ${n}`,who:no=>`Гравець ${no}`,
+    hintOn:'Запам’ятайте роль і сховайте карту.',hintOff:a=>`Передайте пристрій гравцю ${a}. Інші не підглядають.`,
     aRole:r=>'Роль: '+r,aShow:no=>'Показати роль гравця '+no,tap:'Натисніть, щоб побачити роль',
     next:no=>`Сховати й передати гравцю ${no}`,finish:'Сховати й завершити',show:'Показати роль',
     r:{
@@ -382,8 +402,8 @@ const T={
     e1:'More roles than players — remove some.',e2:'You need at least one mafia.',e3:'There must be fewer mafia than town.',
     done:'All roles dealt',doneTxt:(n,t)=>`All ${n} players have their cards: ${t.m} mafia, ${t.t} town${t.s?`, ${t.s} maniac`:''}. Day one begins with introductions.`,
     host:'Host’s table',reSeq:'Reshuffle and deal again',
-    pl:(no,n)=>`Player ${no} of ${n}`,who:no=>`Player ${no}`,
-    hintOn:'Remember your role and hide the card.',hintOff:no=>`Pass the device to player #${no}. Everyone else, no peeking.`,
+    names:'Player names (optional)',addName:'+ name',editA:no=>`Edit the name of player ${no}`,clearN:'Clear names',nameA:no=>`Name of player ${no}`,namePh:'Name',nSet:c=>`${c} set`,pl:(no,n)=>`Player ${no} of ${n}`,who:no=>`Player ${no}`,
+    hintOn:'Remember your role and hide the card.',hintOff:a=>`Pass the device to player ${a}. Everyone else, no peeking.`,
     aRole:r=>'Role: '+r,aShow:no=>'Show the role of player '+no,tap:'Tap to see your role',
     next:no=>`Hide and pass to player ${no}`,finish:'Hide and finish',show:'Show role',
     r:{
@@ -462,6 +482,21 @@ T.en.g={
   why:{m:'The mafia equals or outnumbers everyone else alive.',t:'Every criminal is out of the game.',s:'The maniac is left alone with the last player.',x:'Nobody is left alive.'},
   newGame:'New game',again:'Reshuffle and play again'
 };
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nameOf=no=>(S&&S.names&&S.names[no])||'';
+for(const l of ['uk','en']){const b=T[l].g.pn;T[l].g.pn=no=>b(no)+(nameOf(no)?' '+esc(nameOf(no)):'')}
+let editNo=0;
+// a name on a card or table row: text button that turns into an input while editing
+const nameCtl=no=>editNo===no
+  ?`<input class="nin" data-ni="${no}" maxlength="24" autocomplete="off" value="${esc(nameOf(no))}" placeholder="${L().namePh}" aria-label="${L().editA(no)}">`
+  :`<button class="en${nameOf(no)?'':' add'}" data-en="${no}" aria-label="${L().editA(no)}">${nameOf(no)?esc(nameOf(no))+' ✎':L().addName}</button>`;
+function commitName(el,keep){
+  if(!editNo)return;
+  const no=+el.dataset.ni;editNo=0;
+  if(keep){const v=el.value.trim().slice(0,24),n={...S.names};if(v)n[no]=v;else delete n[no];S.names=n;save()}
+  render();
+  document.querySelector(`#${S.scr} [data-en="${no}"]`)?.focus();
+}
 const $=s=>document.querySelector(s);
 const L=()=>T[S.lang]||T.en;
 const RN=k=>L().r[k][0],RD=k=>L().r[k][1],TM=t=>L().tm[t];
@@ -471,10 +506,10 @@ const get=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o);
 let S;
 function guessLang(){try{const l=localStorage.getItem('mafia-lang');if(T[l])return l}catch(e){}return'en'}
 const freshG=()=>({on:false,log:[],nd:{},dv:'',tv:'',nm:[]});
-const fresh=()=>({scr:'setup',n:10,mode:'classic',counts:MODES[1].make(10),roles:[],i:0,on:false,view:'team',lang:guessLang(),g:freshG()});
+const fresh=()=>({scr:'setup',n:10,mode:'classic',counts:MODES[1].make(10),roles:[],i:0,on:false,view:'team',lang:guessLang(),g:freshG(),names:{}});
 function load(){
   let st=fresh();
-  try{const d=JSON.parse(localStorage.getItem('mafia-setup')||'null');if(d&&d.n)st={...st,n:d.n,mode:d.mode,counts:d.counts}}catch(e){}
+  try{const d=JSON.parse(localStorage.getItem('mafia-setup')||'null');if(d&&d.n)st={...st,n:d.n,mode:d.mode,counts:d.counts,names:d.names&&typeof d.names==='object'?d.names:{}}}catch(e){}
   try{const gm=JSON.parse(localStorage.getItem('mafia-game')||'null');
     if(gm&&Array.isArray(gm.roles)&&gm.roles.length&&gm.roles.every(k=>ROLES[k])){
       if(gm.g&&gm.g.log&&gm.g.log[0]&&gm.g.log[0].t==='n')gm.g={...gm.g,log:[],nd:{},dv:0};
@@ -484,7 +519,7 @@ function load(){
   return st;
 }
 function persist(){try{localStorage.setItem('mafia-game',JSON.stringify({scr:S.scr,roles:S.roles,g:S.g,view:S.view,i:S.i}))}catch(e){}}
-function save(){try{localStorage.setItem('mafia-setup',JSON.stringify({n:S.n,mode:S.mode,counts:S.counts}))}catch(e){}}
+function save(){try{localStorage.setItem('mafia-setup',JSON.stringify({n:S.n,mode:S.mode,counts:S.counts,names:S.names}))}catch(e){}}
 
 function applyLang(){
   const l=L();
@@ -526,7 +561,14 @@ function bump(k,d){
   S.counts={...S.counts,[k]:v};S.mode='custom';save();renderSetup();
 }
 
+function renderNames(){
+  const l=L(),c=Object.keys(S.names).filter(k=>+k<=S.n&&S.names[k]).length;
+  $('#nCount').textContent=c?'· '+l.nSet(c):'';
+  $('#ngrid').innerHTML=Array.from({length:S.n},(_,i)=>`<label for="nm-${i+1}">${i+1}<input id="nm-${i+1}" data-nm="${i+1}" maxlength="24" autocomplete="off" placeholder="${l.namePh}" aria-label="${l.nameA(i+1)}" value="${esc(S.names[i+1]||'')}"></label>`).join('');
+  $('#clearN').hidden=!c;
+}
 function renderSetup(){
+  renderNames();
   const l=L();
   $('#nOut').textContent=S.n;$('#nRange').value=S.n;
   $('#nMinus').disabled=S.n<=MIN;$('#nPlus').disabled=S.n>=MAX;
@@ -559,11 +601,11 @@ function renderDeal(){
     return;
   }
   const k=S.roles[S.i],r=ROLES[k],no=S.i+1;
-  b.innerHTML=`<h1>${l.pl(no,n)}</h1>${pips}
-    <p class="hint">${S.on?l.hintOn:l.hintOff(no)}</p>
+  b.innerHTML=`<h1>${l.pl(no,n)}</h1>${nameOf(no)?`<p class="pname">${esc(nameOf(no))}</p>`:''}${pips}
+    <p class="hint">${S.on?l.hintOn:l.hintOff(l.g.pn(no))}</p>
     <button class="card${S.on?' on':''}" id="card" aria-label="${S.on?l.aRole(RN(k)):l.aShow(no)}">
       <div class="inner">
-        <div class="face back"><div class="seal">${ico('maf')}</div><div class="who">${l.who(no)}</div><div class="tap">${l.tap}</div></div>
+        <div class="face back"><div class="seal">${ico('maf')}</div><div class="who">${l.who(no)}</div>${nameOf(no)?`<div class="nm">${esc(nameOf(no))}</div>`:''}<div class="tap">${l.tap}</div></div>
         <div class="face front ${r.team}"><span class="no">№${no}</span><svg class="ic" aria-hidden="true"><use href="#i-${r.ic}"/></svg><div class="rn">${RN(k)}</div><span class="tm">${TM(r.team)}</span><p>${RD(k)}</p></div>
       </div>
     </button>
@@ -577,10 +619,10 @@ function renderTable(){
     $('#tBody').innerHTML=`<div class="teams">${['m','s','t'].map(tm=>{
       const list=ps.filter(p=>p.r.team===tm).sort((a,b)=>ORDER.indexOf(a.k)-ORDER.indexOf(b.k)||a.no-b.no);
       if(!list.length)return'';
-      return`<div class="team ${tm}"><h2>${TM(tm)}<span>${list.length}</span></h2>${list.map(p=>`<div class="pl"><span class="n">${p.no}</span>${ico(p.k)}<b>${RN(p.k)}</b></div>`).join('')}</div>`;
+      return`<div class="team ${tm}"><h2>${TM(tm)}<span>${list.length}</span></h2>${list.map(p=>`<div class="pl"><span class="n">${p.no}</span>${ico(p.k)}<b>${RN(p.k)}${nameCtl(p.no)}</b></div>`).join('')}</div>`;
     }).join('')}</div>`;
   }else{
-    $('#tBody').innerHTML=`<div class="grid">${ps.map(p=>`<div class="mc ${p.r.team}"><span class="no">${p.no}</span>${ico(p.k)}<b>${RN(p.k)}</b></div>`).join('')}</div>`;
+    $('#tBody').innerHTML=`<div class="grid">${ps.map(p=>`<div class="mc ${p.r.team}"><span class="no">${p.no}</span>${ico(p.k)}<b>${RN(p.k)}</b>${nameCtl(p.no)}</div>`).join('')}</div>`;
   }
 }
 
@@ -647,7 +689,7 @@ function renderGame(){
     const no=i+1,e=dm[no],b=bd[no]||{};
     const st=e?(e.t==='n'?g.killed(e.r):e.t==='d'?g.voted(e.r):g.kicked):'';
     const bdg=(b.sh!==undefined?`<span class="bdg ${b.sh?'bm':'bc'}">${b.sh?g.shM:g.shN}</span>`:'')+(b.dn!==undefined?`<span class="bdg ${b.dn?'bd':'bn'}">${b.dn?g.dnS:g.dnN}</span>`:'')+(nmi[no]?`<span class="bdg bv">${g.bNom(nmi[no])}</span>`:'');
-    return`<div class="pc ${ROLES[k].team}${e?' dead':''}${tg.has(no)?' tg':''}"><span class="no">${no}</span>${ico(k)}<b>${RN(k)}</b>${st?`<span class="st">${st}</span>`:''}${bdg}</div>`;
+    return`<div class="pc ${ROLES[k].team}${e?' dead':''}${tg.has(no)?' tg':''}"><span class="no">${no}</span>${ico(k)}<b>${RN(k)}</b>${nameCtl(no)}${st?`<span class="st">${st}</span>`:''}${bdg}</div>`;
   }).join('');
   // controls
   let h='';
@@ -736,6 +778,14 @@ $('#goSeq').onclick=()=>{deal();show('deal')};
 $('#goAll').onclick=()=>{deal();S.view='team';show('table')};
 $('#toSetup').onclick=()=>show('setup');
 $('#home').onclick=()=>show('setup');
+$('#ngrid').addEventListener('input',e=>{const no=e.target.dataset.nm;if(!no)return;const v=e.target.value.trim();const n={...S.names};if(v)n[no]=v;else delete n[no];S.names=n;save();persist();
+  const c=Object.keys(S.names).filter(k=>+k<=S.n&&S.names[k]).length;$('#nCount').textContent=c?'· '+L().nSet(c):'';$('#clearN').hidden=!c});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-en]');if(!b)return;
+  editNo=+b.dataset.en;render();const i=document.querySelector(`#${S.scr} [data-ni="${editNo}"]`);if(i){i.focus();i.select()}});
+document.addEventListener('keydown',e=>{const el=e.target;if(!el.dataset||!el.dataset.ni)return;
+  if(e.key==='Enter'){e.preventDefault();commitName(el,true)}else if(e.key==='Escape'){e.preventDefault();commitName(el,false)}});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.ni)commitName(e.target,true)});
+$('#clearN').onclick=()=>{S.names={};save();renderNames()};
 $('#reAll').onclick=()=>{deal();render()};
 $('#vTeam').onclick=()=>{S.view='team';render()};
 $('#vNum').onclick=()=>{S.view='num';render()};
@@ -796,10 +846,12 @@ function flipped(){
 function start(d){
   S=d&&d.scr?{...fresh(),...d}:load();
   if(!T[S.lang])S.lang=guessLang();
+  if(!S.names||typeof S.names!=='object')S.names={};
   S.g={...freshG(),...S.g};if(!Array.isArray(S.g.nm))S.g.nm=[];
   if(typeof S.g.dv==='number')S.g.dv=S.g.dv?String(S.g.dv):'';
   if(!(S.n>=MIN&&S.n<=MAX)){S.n=Math.min(MAX,Math.max(MIN,S.n||10));const md=MODES.find(x=>x.id===S.mode)||MODES[1];S.mode=md.id;if(md.make)S.counts=md.make(S.n);S.scr='setup'}
   if(S.scr!=='setup'&&!S.roles.length)S.scr='setup';
+  if(Object.values(S.names).some(Boolean))$('#namesBox').open=true;
   applyLang();show(S.scr);
 }
 window.claude?.hot?.snapshot?.(()=>S);
