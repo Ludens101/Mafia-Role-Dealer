@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Роздача ролей у Мафію</title>
-<meta name="claude:search" content="Застосунок для роздачі ролей у настільну гру Мафія. Оберіть кількість гравців від 6 до 20 і режим з набором ролей, потім роздавайте карти по черзі або всім одразу. Режим ведучого веде ночі й дні: вбиті, вигнані, висунуті на голосування, перевірки дона й шерифа, історія раундів і підрахунок перемоги. Темний нуарний стіл з картами: мафія червона, мирні жителі сині, маніяк фіолетовий. Інтерфейс українською або англійською (Mafia role dealer).">
+<title>Mafia Role Dealer</title>
+<meta name="claude:search" content="Mafia Role Dealer: a web app for the Mafia party game. Choose 6 to 20 players and a mode, deal role cards one by one or to everyone at once, then run the game in host mode with days, nights, sheriff and don checks, nominations with vote counts, eliminations, round history and win detection. Dark noir card table: mafia in red, town in blue, maniac in violet. English or Ukrainian interface (роздача ролей у Мафію).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -240,8 +240,8 @@ select{min-height:44px;font:inherit;font-size:16px;background:var(--bg);color:va
 </svg>
 
 <header class="band top">
-  <div class="logo"><svg><use href="#i-hat"/></svg><span data-t="brand">Мафія</span> <small data-t="sub"></small></div>
-  <div class="seg lang" role="group" aria-label="Мова / Language"><button data-lang="uk" lang="uk">UA</button><button data-lang="en" lang="en">EN</button></div>
+  <div class="logo"><svg><use href="#i-hat"/></svg><span data-t="brand">Mafia</span> <small data-t="sub"></small></div>
+  <div class="seg lang" role="group" aria-label="Language / Мова"><button data-lang="en" lang="en">EN</button><button data-lang="uk" lang="uk">UA</button></div>
   <button class="btn sm" id="toSetup" data-t="back" hidden></button>
 </header>
 
@@ -434,13 +434,13 @@ T.en.g={
   newGame:'New game',again:'Reshuffle and play again'
 };
 const $=s=>document.querySelector(s);
-const L=()=>T[S.lang]||T.uk;
+const L=()=>T[S.lang]||T.en;
 const RN=k=>L().r[k][0],RD=k=>L().r[k][1],TM=t=>L().tm[t];
 const ico=k=>`<svg aria-hidden="true"><use href="#i-${ROLES[k].ic}"/></svg>`;
 const get=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o);
 
 let S;
-function guessLang(){try{const l=localStorage.getItem('mafia-lang');if(T[l])return l}catch(e){}return /^(uk|ru|be)/i.test(navigator.language||'')?'uk':'en'}
+function guessLang(){try{const l=localStorage.getItem('mafia-lang');if(T[l])return l}catch(e){}return'en'}
 const freshG=()=>({on:false,log:[],nd:{},dv:0,nm:[]});
 const fresh=()=>({scr:'setup',n:10,mode:'classic',counts:MODES[1].make(10),roles:[],i:0,on:false,view:'team',lang:guessLang(),g:freshG()});
 function load(){

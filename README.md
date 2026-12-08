@@ -1,34 +1,34 @@
 # Mafia Role Dealer
 
-Веб-застосунок для гри «Мафія»: роздає ролі й допомагає ведучому вести гру. Один HTML-файл без залежностей, інтерфейс українською та англійською.
+A web app for the Mafia party game: deals roles and helps the host run the game. One HTML file, no dependencies, English and Ukrainian interface.
 
-## Запуск
+## Getting started
 
-Відкрийте `MafiaRoleDealer.html` у браузері.
+Open `MafiaRoleDealer.html` in a browser.
 
-## Можливості
+## Features
 
-- **Гравці:** від 6 до 20.
-- **Режими:**
+- **Players:** 6 to 20.
+- **Modes:**
 
-  | Режим | Ролі | Мін. гравців |
+  | Mode | Roles | Min. players |
   |---|---|---|
-  | Проста | Мафія, мирні | 6 |
-  | Класика | Дон, мафія, шериф, мирні | 6 |
-  | Нічне місто | Класика + лікар, красуня | 8 |
-  | Хаос | Нічне місто + маніяк | 10 |
-  | Свій набір | Будь-які ролі | 6 |
+  | Simple | Mafia, civilians | 6 |
+  | Classic | Don, mafia, sheriff, civilians | 6 |
+  | Night city | Classic + doctor, beauty | 8 |
+  | Chaos | Night city + maniac | 10 |
+  | Custom | Any roles | 6 |
 
-- **Роздача:** по черзі (кожен гравець відкриває свою карту) або всім одразу.
-- **Режим ведучого:**
-  - раунди: День 1 (знайомство) → Ніч 1 → День 2 → …;
-  - нічні дії ролей і перевірки дона та шерифа;
-  - висунуті на голосування в порядку висунення, з кількістю голосів;
-  - вбиті, вигнані та вилучені гравці;
-  - історія раундів і скасування кроку;
-  - автоматичне визначення переможця.
-- Гра зберігається в браузері й не губиться після перезавантаження.
+- **Dealing:** one by one (each player reveals their own card) or to everyone at once.
+- **Host mode:**
+  - rounds: Day 1 (introductions) → Night 1 → Day 2 → …;
+  - night actions and don/sheriff checks;
+  - nominations in order, with vote counts;
+  - killed, voted-out and removed players;
+  - round history and undo;
+  - automatic win detection.
+- The game is saved in the browser and survives a page reload.
 
-## English
+## Українською
 
-Single-file web app for the Mafia party game: deals roles (6–20 players, several modes) and helps the host track days, nights, checks, nominations, eliminations and the winner. Open `MafiaRoleDealer.html` in a browser.
+Веб-застосунок для гри «Мафія»: роздає ролі (6–20 гравців, кілька режимів) і допомагає ведучому відстежувати дні, ночі, перевірки, висунутих на голосування, вибулих гравців і переможця. Відкрийте `MafiaRoleDealer.html` у браузері.
