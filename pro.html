@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:12px}
 .ngrid label{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:8px;font-family:Oswald,sans-serif;font-size:20px;font-weight:700}
 .ngrid input{min-height:44px;font:16px Manrope,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
-.names .btn{margin-top:12px}
+.nacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pname{font-family:Oswald,sans-serif;font-size:clamp(22px,3vw,28px);font-weight:500;margin:-8px 0 0;color:#ffd25e;overflow-wrap:anywhere}
 .back .nm{font-size:18px;color:#ffd25e;font-weight:700;overflow-wrap:anywhere;text-align:center}
 .nmx{display:block;font-size:13px;font-weight:700;opacity:.85;overflow-wrap:anywhere;line-height:1.2}
@@ -356,7 +356,8 @@ textarea.dump{width:100%;min-height:120px;background:var(--bg);color:var(--ink);
       </div>
       <details class="panel names" id="namesBox"><summary><span data-t="names"></span><small id="nCount"></small></summary>
         <div class="ngrid" id="ngrid"></div>
-        <button class="btn sm" id="clearN" data-t="clearN"></button>
+        <div class="nacts"><button class="btn sm" id="shufN" data-t="shuf"></button><button class="btn sm" id="unshufN" data-t="shufUndo" hidden></button><button class="btn sm" id="clearN" data-t="clearN"></button></div>
+        <p class="note" data-t="shufNote"></p>
       </details>
     </div></div>
   </section>
@@ -427,7 +428,7 @@ const T={
     e1:'Ролей більше, ніж гравців — приберіть зайві.',e2:'Потрібна хоча б одна мафія.',e3:'Мафії має бути менше, ніж мирних.',
     done:'Ролі роздано',doneTxt:(n,t)=>`Усі ${n} гравців отримали карти: ${t.m} мафії, ${t.t} мирних${t.s?`, ${t.s} маніяк`:''}. Починається перший день — знайомство.`,
     host:'Таблиця ведучого',reSeq:'Перероздати по черзі',
-    names:'Імена гравців (необов’язково)',addName:'+ ім’я',editA:no=>`Змінити ім’я гравця ${no}`,clearN:'Очистити імена',nameA:no=>`Ім’я гравця ${no}`,namePh:'Ім’я',nSet:c=>`вказано: ${c}`,pl:(no,n)=>`Гравець ${no} з ${n}`,who:no=>`Гравець ${no}`,
+    names:'Імена гравців (необов’язково)',shuf:'Перемішати номери',shufUndo:'Повернути як було',shufNote:'«Перемішати номери» випадково розсаджує гравців з іменами по місцях 1–N.',addName:'+ ім’я',editA:no=>`Змінити ім’я гравця ${no}`,clearN:'Очистити імена',nameA:no=>`Ім’я гравця ${no}`,namePh:'Ім’я',nSet:c=>`вказано: ${c}`,pl:(no,n)=>`Гравець ${no} з ${n}`,who:no=>`Гравець ${no}`,
     hintOn:'Запам’ятайте роль і сховайте карту.',hintOff:a=>`Передайте пристрій гравцю ${a}. Інші не підглядають.`,
     aRole:r=>'Роль: '+r,aShow:no=>'Показати роль гравця '+no,tap:'Натисніть, щоб побачити роль',
     next:no=>`Сховати й передати гравцю ${no}`,finish:'Сховати й завершити',show:'Показати роль',
@@ -457,7 +458,7 @@ const T={
     e1:'More roles than players — remove some.',e2:'You need at least one mafia.',e3:'There must be fewer mafia than town.',
     done:'All roles dealt',doneTxt:(n,t)=>`All ${n} players have their cards: ${t.m} mafia, ${t.t} town${t.s?`, ${t.s} maniac`:''}. Day one begins with introductions.`,
     host:'Host’s table',reSeq:'Reshuffle and deal again',
-    names:'Player names (optional)',addName:'+ name',editA:no=>`Edit the name of player ${no}`,clearN:'Clear names',nameA:no=>`Name of player ${no}`,namePh:'Name',nSet:c=>`${c} set`,pl:(no,n)=>`Player ${no} of ${n}`,who:no=>`Player ${no}`,
+    names:'Player names (optional)',shuf:'Shuffle seat numbers',shufUndo:'Undo shuffle',shufNote:'“Shuffle seat numbers” randomly seats the named players at places 1–N.',addName:'+ name',editA:no=>`Edit the name of player ${no}`,clearN:'Clear names',nameA:no=>`Name of player ${no}`,namePh:'Name',nSet:c=>`${c} set`,pl:(no,n)=>`Player ${no} of ${n}`,who:no=>`Player ${no}`,
     hintOn:'Remember your role and hide the card.',hintOff:a=>`Pass the device to player ${a}. Everyone else, no peeking.`,
     aRole:r=>'Role: '+r,aShow:no=>'Show the role of player '+no,tap:'Tap to see your role',
     next:no=>`Hide and pass to player ${no}`,finish:'Hide and finish',show:'Show role',
@@ -660,11 +661,12 @@ function bump(k,d){
   S.counts={...S.counts,[k]:v};S.mode='custom';save();renderSetup();
 }
 
+let prevNames=null;
 function renderNames(){
   const l=L(),c=Object.keys(S.names).filter(k=>+k<=S.n&&S.names[k]).length;
   $('#nCount').textContent=c?'· '+l.nSet(c):'';
   $('#ngrid').innerHTML=Array.from({length:S.n},(_,i)=>`<label for="nm-${i+1}">${i+1}<input id="nm-${i+1}" data-nm="${i+1}" maxlength="24" autocomplete="off" placeholder="${l.namePh}" aria-label="${l.nameA(i+1)}" value="${esc(S.names[i+1]||'')}"></label>`).join('');
-  $('#clearN').hidden=!c;
+  $('#clearN').hidden=!c;$('#shufN').hidden=c<2;$('#unshufN').hidden=!prevNames;
 }
 function renderSetup(){
   renderNames();
@@ -1015,14 +1017,22 @@ $('#goAll').onclick=()=>{deal();S.view='team';show('table')};
 $('#toSetup').onclick=()=>show('setup');
 $('#home').onclick=()=>show('setup');
 $('#toMatches').onclick=()=>show('matches');
-$('#ngrid').addEventListener('input',e=>{const no=e.target.dataset.nm;if(!no)return;const v=e.target.value.trim();const n={...S.names};if(v)n[no]=v;else delete n[no];S.names=n;save();persist();
-  const c=Object.keys(S.names).filter(k=>+k<=S.n&&S.names[k]).length;$('#nCount').textContent=c?'· '+L().nSet(c):'';$('#clearN').hidden=!c});
+$('#ngrid').addEventListener('input',e=>{const no=e.target.dataset.nm;if(!no)return;prevNames=null;$('#unshufN').hidden=true;const v=e.target.value.trim();const n={...S.names};if(v)n[no]=v;else delete n[no];S.names=n;save();persist();
+  const c=Object.keys(S.names).filter(k=>+k<=S.n&&S.names[k]).length;$('#nCount').textContent=c?'· '+L().nSet(c):'';$('#clearN').hidden=!c;$('#shufN').hidden=c<2});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-en]');if(!b)return;
   editNo=+b.dataset.en;render();const i=document.querySelector(`#${S.scr} [data-ni="${editNo}"]`);if(i){i.focus();i.select()}});
 document.addEventListener('keydown',e=>{const el=e.target;if(!el.dataset||!el.dataset.ni)return;
   if(e.key==='Enter'){e.preventDefault();commitName(el,true)}else if(e.key==='Escape'){e.preventDefault();commitName(el,false)}});
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.ni)commitName(e.target,true)});
-$('#clearN').onclick=()=>{S.names={};save();renderNames()};
+$('#clearN').onclick=()=>{S.names={};prevNames=null;save();renderNames()};
+// shuffle seats: names (and empty seats) are dealt randomly over numbers 1..N
+$('#shufN').onclick=()=>{
+  prevNames={...S.names};
+  const seats=shuffle(Array.from({length:S.n},(_,i)=>S.names[i+1]||'')),n={...S.names};
+  seats.forEach((v,i)=>{if(v)n[i+1]=v;else delete n[i+1]});
+  S.names=n;save();renderNames();
+};
+$('#unshufN').onclick=()=>{if(!prevNames)return;S.names=prevNames;prevNames=null;save();renderNames()};
 $('#reAll').onclick=()=>{deal();render()};
 $('#vTeam').onclick=()=>{S.view='team';render()};
 $('#vNum').onclick=()=>{S.view='num';render()};
