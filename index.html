@@ -254,6 +254,10 @@ select{min-height:44px;font:inherit;font-size:16px;background:var(--bg);color:va
 .empty{color:var(--mute)}
 @media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.ctl{position:static}}
 @media(max-width:600px){.board{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.pc{min-height:124px}}
+.top{flex-wrap:wrap;row-gap:8px}
+#toPro{text-decoration:none;color:var(--ink);border-color:var(--red)}
+#toPro::before{content:'Pro';font:800 12px Manrope,sans-serif;background:var(--red);color:#fff;border-radius:6px;padding:2px 6px}
+@media(max-width:600px){#toPro{padding:8px 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.inner{transition:none}.tok{animation:none}}
 </style>
 </head>
@@ -273,6 +277,7 @@ select{min-height:44px;font:inherit;font-size:16px;background:var(--bg);color:va
 <header class="band top">
   <button class="logo" id="home" data-ta="homeA"><svg aria-hidden="true"><use href="#i-hat"/></svg><span data-t="brand">Mafia</span> <small data-t="sub"></small></button>
   <div class="seg lang" role="group" aria-label="Language / Мова"><button data-lang="en" lang="en">EN</button><button data-lang="uk" lang="uk">UA</button></div>
+  <a class="btn sm" id="toPro" href="pro.html" data-t="pro"></a>
   <button class="btn sm" id="toSetup" data-t="back" hidden></button>
 </header>
 
@@ -362,7 +367,7 @@ const MODES=[
 const ukPl=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c};
 const T={
   uk:{
-    title:'Роздача ролей у Мафію',homeA:'На головну',brand:'Мафія',sub:'роздача ролей',back:'← Налаштування',
+    title:'Роздача ролей у Мафію',pro:'бали й історія',proA:'Pro-версія: бали за правилами mafgame.org та історія матчів',homeA:'На головну',brand:'Мафія',sub:'роздача ролей',back:'← Налаштування',
     h:'Хто сьогодні за столом',deck:'Склад гри',players:'Кількість гравців',less:'Менше гравців',more:'Більше гравців',
     mode:'Режим',roles:'Ролі в цій грі',goSeq:'Роздавати по черзі',goAll:'Роздати всім одразу',
     tTitle:'Ролі гравців',view:'Вигляд',byTeam:'За командами',byNum:'За номерами',reAll:'Перероздати',
@@ -392,7 +397,7 @@ const T={
     }
   },
   en:{
-    title:'Mafia Role Dealer',homeA:'Home',brand:'Mafia',sub:'role dealer',back:'← Setup',
+    title:'Mafia Role Dealer',pro:'scoring & history',proA:'Pro version: mafgame.org scoring and match history',homeA:'Home',brand:'Mafia',sub:'role dealer',back:'← Setup',
     h:'Who’s at the table tonight',deck:'Game line-up',players:'Number of players',less:'Fewer players',more:'More players',
     mode:'Mode',roles:'Roles in this game',goSeq:'Deal one by one',goAll:'Deal to everyone at once',
     tTitle:'Player roles',view:'View',byTeam:'By team',byNum:'By number',reAll:'Reshuffle',
@@ -526,6 +531,7 @@ function applyLang(){
   document.documentElement.lang=S.lang;document.title=l.title;
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=get(l,el.dataset.t));
   document.querySelectorAll('[data-ta]').forEach(el=>el.setAttribute('aria-label',get(l,el.dataset.ta)));
+  $('#toPro').title=l.proA;
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.lang));
 }
 function setLang(lang){

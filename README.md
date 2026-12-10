@@ -30,6 +30,14 @@ Play online: https://ludens101.github.io/Mafia-Role-Dealer/ — or open `index.h
   - automatic win detection.
 - The game is saved in the browser and survives a page reload.
 
+## Pro version
+
+`pro.html` (online: https://ludens101.github.io/Mafia-Role-Dealer/pro.html) adds tournament scoring and match history on top of everything above:
+
+- **Score sheet** after each game, following section 7 of the [mafgame.org rules](https://mafgame.org/pages/rules): +0.75 for a win, best move of the first killed player (+0.25 / +0.4), judge extras (with the 2.0 cap), penalties, disqualification (−0.5) and team loss ruling (−0.75).
+- **Match history** with a player rating (named players), including first-night compensation (7.5).
+- History lives in the browser's `localStorage`; export it as JSON (copy or file) and import it on another device.
+
 ## Українською
 
-Веб-застосунок для гри «Мафія»: роздає ролі (6–20 гравців, кілька режимів) і допомагає ведучому відстежувати дні, ночі, перевірки, висунутих на голосування, вибулих гравців і переможця. Грати онлайн: https://ludens101.github.io/Mafia-Role-Dealer/ (або відкрийте `index.html` у браузері).
+Веб-застосунок для гри «Мафія»: роздає ролі (6–20 гравців, кілька режимів) і допомагає ведучому відстежувати дні, ночі, перевірки, висунутих на голосування, вибулих гравців і переможця. Грати онлайн: https://ludens101.github.io/Mafia-Role-Dealer/ (або відкрийте `index.html` у браузері). Pro-версія з балами за правилами mafgame.org та історією матчів: `pro.html`.
