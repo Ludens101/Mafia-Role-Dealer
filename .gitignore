@@ -1,0 +1,8 @@
+# Android project sources stay local; only the ready-to-install APK is published
+/Android version/*
+!/Android version/Mafia-Role-Dealer.apk
+
+# Signing keys must never get here
+*.jks
+*.keystore
+keystore.properties

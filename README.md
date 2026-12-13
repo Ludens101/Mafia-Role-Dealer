@@ -6,6 +6,8 @@ A web app for the Mafia party game: deals roles and helps the host run the game.
 
 Play online: https://ludens101.github.io/Mafia-Role-Dealer/ — or open `index.html` locally in a browser.
 
+Android 8.0 or newer: [download the APK](https://github.com/Ludens101/Mafia-Role-Dealer/raw/main/Android%20version/Mafia-Role-Dealer.apk). It works offline and needs no permissions.
+
 ## Features
 
 - **Players:** 6 to 20, with optional names for each seat number (editable during the game on the cards and in the host table); one click shuffles the named players over the seat numbers.
@@ -40,4 +42,4 @@ Play online: https://ludens101.github.io/Mafia-Role-Dealer/ — or open `index.h
 
 ## Українською
 
-Веб-застосунок для гри «Мафія»: роздає ролі (6–20 гравців, кілька режимів) і допомагає ведучому відстежувати дні, ночі, перевірки, висунутих на голосування, вибулих гравців і переможця. Грати онлайн: https://ludens101.github.io/Mafia-Role-Dealer/ (або відкрийте `index.html` у браузері). Pro-версія з балами за правилами mafgame.org та історією матчів: `pro.html`.
+Веб-застосунок для гри «Мафія»: роздає ролі (6–20 гравців, кілька режимів) і допомагає ведучому відстежувати дні, ночі, перевірки, висунутих на голосування, вибулих гравців і переможця. Грати онлайн: https://ludens101.github.io/Mafia-Role-Dealer/ (або відкрийте `index.html` у браузері). Pro-версія з балами за правилами mafgame.org та історією матчів: `pro.html`. Для Android 8.0 і новіших є [APK](https://github.com/Ludens101/Mafia-Role-Dealer/raw/main/Android%20version/Mafia-Role-Dealer.apk), працює офлайн.
