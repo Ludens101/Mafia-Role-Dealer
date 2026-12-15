@@ -191,6 +191,34 @@ input[type=range]{width:100%;margin-top:16px;accent-color:var(--red);height:28px
 .pc.dead .no{text-decoration:line-through}
 .pc .st{font-size:13px;font-weight:800;line-height:1.2;margin-top:2px}
 .pc.tg{outline:3px dashed var(--ink);outline-offset:2px}
+.pc .pp{position:absolute;top:2px;right:2px;min-width:44px;height:40px;display:flex;align-items:center;justify-content:center;gap:3px;border:0;border-radius:10px;background:none;color:inherit;font:800 13px Manrope,sans-serif;cursor:pointer;opacity:.55;padding:0 6px}
+.pc .pp svg{width:20px;height:20px}
+.pc .pp.on{opacity:1}.pc .pp .neg{color:#ff8a98}.pc.t .pp .neg{color:#c4122f}.pc .pp .pos{color:#9fe0a8}.pc.t .pp .pos{color:#1d7a35}
+.pc.dead .pp{filter:none}
+.pnote{font-size:12px;line-height:1.3;opacity:.8;margin-top:4px;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+dialog.pd{width:min(460px,calc(100vw - 24px));max-height:calc(100svh - 24px);background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;box-sizing:border-box}
+dialog.pd::backdrop{background:rgba(5,2,3,.72)}
+.pd h2{font-size:24px;font-weight:700;margin:0 44px 2px 0;line-height:1.15}
+.pd .sub{color:var(--mute);font-weight:700;margin:0 0 14px}
+.pd .xc{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.pd h3{font-family:Oswald,sans-serif;font-size:18px;font-weight:700;margin:14px 0 8px;display:flex;justify-content:space-between;gap:8px}
+.pd h3 .neg,.plist b.neg{color:#ff8a98}.pd h3 .pos,.plist b.pos{color:#9fe0a8}
+.pchips+.pchips{margin-top:8px}.pchips.plus .btn,.pcus .btn.pos{color:#9fe0a8;border-color:#2f5a37}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchips .btn{min-width:58px;padding-left:8px;padding-right:8px}
+.pcus{display:flex;gap:8px;margin-top:8px;align-items:center}
+.pcus input{width:110px;min-height:44px;font:16px Manrope,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.plist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.plist li{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:10px;padding:4px 4px 4px 12px}
+.plist li span{flex:1;color:var(--mute);font-weight:600}
+.plist li b{font-variant-numeric:tabular-nums}
+.plist .x{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:18px;cursor:pointer}
+.pd textarea{width:100%;box-sizing:border-box;min-height:130px;resize:vertical;font:16px/1.4 Manrope,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+.pd .acts{margin-top:14px;justify-content:flex-end}
+.ppb{min-height:40px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+.ppb.neg{color:#ff8a98;border-color:#6b2a33}.ppb.pos{color:#9fe0a8;border-color:#2f5a37}
+.mnotes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.mnotes li{background:var(--bg);border-radius:10px;padding:8px 12px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
 .bdg{font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;margin-top:4px;line-height:1.4}
 .bdg.bm{background:var(--red);color:#fff}.bdg.bc{background:#1f6fbf;color:#fff}.bdg.bd{background:#0c0708;color:#fff;border:1px solid var(--red)}.bdg.bn{background:#8a8a8a;color:#fff}
 .ctl{position:sticky;top:12px}
@@ -307,6 +335,7 @@ textarea.dump{width:100%;min-height:120px;background:var(--bg);color:var(--ink);
   <symbol id="i-house" viewBox="0 0 64 64"><path fill-rule="evenodd" d="M7 33 32 11l25 22h-7v22H14V33Zm20 22V41h10v14Z" fill="currentColor"/><rect x="41" y="14" width="6" height="11" fill="currentColor"/></symbol>
   <symbol id="i-knife" viewBox="0 0 64 64"><path d="M16 46 47 11c6-4 10 1 6 7L24 52Z" fill="currentColor"/><path d="M8 58 17 45l7 6-12 10Z" fill="currentColor" opacity=".7"/></symbol>
   <symbol id="i-heart" viewBox="0 0 64 64"><path d="M32 55C9 39 7 26 13 18s18-6 19 3c1-9 13-11 19-3s4 21-19 37Z" fill="currentColor"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11h8M8 15h8M8 7h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-moon" viewBox="0 0 64 64"><path d="M38 6a27 27 0 1 0 20 42A23 23 0 0 1 38 6Z" fill="currentColor"/></symbol>
   <symbol id="i-sun" viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="currentColor"/><path d="M32 4v9M32 51v9M4 32h9M51 32h9M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
 </svg>
@@ -383,6 +412,7 @@ textarea.dump{width:100%;min-height:120px;background:var(--bg);color:var(--ink);
     <div class="game"><div class="board" id="board"></div><div class="panel ctl" id="ctl"></div></div>
     <div class="proto" id="proto"></div>
     <div class="ghist"><h2 data-t="g.hist"></h2><div class="hist" id="hist"></div></div>
+    <dialog class="pd" id="pdlg" aria-labelledby="pdT"></dialog>
   </div></section>
   <section id="matches" class="band" hidden><div class="wrap">
     <div class="mhead"><h1 data-t="p.matches"></h1>
@@ -540,8 +570,8 @@ T.en.g={
 };
 T.uk.p={
   matches:'Історія матчів',proto:'Протокол балів',
-  protoNote:'Бали за правилами mafgame.org, розділ 7: перемога +0,75; кращий хід +0,25 / +0,4; додаткові бали судді; штрафи −0,2 / −0,4; дискваліфікація −0,5; ППК −0,75.',
-  cols:['№','Гравець','Роль','Перемога','КХ','Дод. судді','Штраф','Дискв. / ППК','Разом'],
+  protoNote:'Бали за правилами mafgame.org, розділ 7: перемога +0,75; кращий хід +0,25 / +0,4; додаткові бали судді; плюс і мінус бали від ведучого на картці гравця або тут; дискваліфікація −0,5; ППК −0,75.',
+  cols:['№','Гравець','Роль','Перемога','КХ','Дод. судді','± ведучого','Дискв. / ППК','Разом'],
   bmT:a=>`Кращий хід гравця ${a}`,bmPick:i=>`Чорний ${i}`,bmRes:(b,pts)=>`Названо чорних: ${b}${pts?` → +${pts}`:' → без балів'}`,
   bmBlack:'Перший убитий — чорний гравець, бали за кращий хід не нараховуються.',
   bmNote:'Перший убитий уночі називає трьох гравців, яких вважає чорними (п. 4.5.9). Червоний або шериф отримує +0,4 за трьох чорних і +0,25 за двох (п. 7.2.5).',
@@ -554,16 +584,19 @@ T.uk.p={
   mNote:'Історія зберігається лише в цьому браузері (localStorage) і зникне, якщо очистити дані сайту. Щоб не втратити її або перенести на інший пристрій, робіть експорт.',
   mEmpty:'Ще немає збережених матчів. Завершіть гру й натисніть «Зберегти в історію матчів».',
   rating:'Рейтинг гравців',ratingNote:'Рахується для гравців з іменами. Компенсація за п. 7.5: Ci = i·0,4/B (i — скільки разів гравця вбили першої ночі червоним, B — 40% зіграних ігор), не більше 0,4 за гру.',
-  rcols:['Гравець','Ігор','Перемог','За перемоги','КХ','Дод.','Штрафи','Компенс.','Разом','Середнє'],
+  rcols:['Гравець','Ігор','Перемог','За перемоги','КХ','Дод.','± вед. і штрафи','Компенс.','Разом','Середнє'],
   exportC:'Копіювати JSON',exportF:'Завантажити файл',importF:'Імпортувати файл',clear:'Очистити історію',clearSure:'Точно очистити всю історію?',
   del:'Видалити матч',delSure:'Точно видалити?',copied:'JSON скопійовано в буфер обміну.',copyFail:'Не вдалося скопіювати автоматично — скопіюйте текст нижче.',
   dlDone:'Файл збережено.',dlNo:'Збереження скасовано.',imported:(a,b)=>`Імпортовано матчів: ${a}, з них нових: ${b}.`,badFile:'Файл не схожий на експорт історії матчів.',cleared:'Історію очищено.',
-  mPlayers:n=>`${n} гравців`,mHist:'Хід гри',noName:'без імені'
+  mPlayers:n=>`${n} гравців`,mHist:'Хід гри',noName:'без імені',
+  ppA:no=>`Бали й нотатки гравця ${no}`,penT:'Бали від ведучого',penNone:'Бали ще не змінювали.',penAdd:'Мінуснути',plusAdd:'Додати',penOwn:'Своя сума',penPh:'0.3',
+  penRm:v=>`Прибрати ${v}`,afterGame:'Після гри',noteT:'Нотатки ведучого',notePh:'Що помітили: поведінка, фоли, підозри…',done:'Готово',
+  hPen:(a,v)=>`${v.startsWith('+')?'Бонус':'Штраф'} ${v}: ${a}`,mNotes:'Нотатки ведучого'
 };
 T.en.p={
   matches:'Match history',proto:'Score sheet',
-  protoNote:'Points by the mafgame.org rules, section 7: win +0.75; best move +0.25 / +0.4; judge extras; penalties −0.2 / −0.4; disqualification −0.5; team loss ruling −0.75.',
-  cols:['#','Player','Role','Win','BM','Judge extra','Penalty','DQ / TLR','Total'],
+  protoNote:'Points by the mafgame.org rules, section 7: win +0.75; best move +0.25 / +0.4; judge extras; host plus and minus points on the player’s card or here; disqualification −0.5; team loss ruling −0.75.',
+  cols:['#','Player','Role','Win','BM','Judge extra','Host ±','DQ / TLR','Total'],
   bmT:a=>`Best move of player ${a}`,bmPick:i=>`Black ${i}`,bmRes:(b,pts)=>`Black players named: ${b}${pts?` → +${pts}`:' → no points'}`,
   bmBlack:'The first killed player is black: no best-move points.',
   bmNote:'The first player killed at night names three players they think are black (4.5.9). A red player or the sheriff gets +0.4 for three blacks and +0.25 for two (7.2.5).',
@@ -576,11 +609,14 @@ T.en.p={
   mNote:'History is stored only in this browser (localStorage) and disappears if the site data is cleared. Export it to keep a backup or move it to another device.',
   mEmpty:'No saved matches yet. Finish a game and press “Save to match history”.',
   rating:'Player rating',ratingNote:'Counted for named players. Compensation by 7.5: Ci = i·0.4/B (i — times killed on the first night as red, B — 40% of games played), at most 0.4 per game.',
-  rcols:['Player','Games','Wins','Win pts','BM','Extra','Penalties','Comp.','Total','Average'],
+  rcols:['Player','Games','Wins','Win pts','BM','Extra','Host ± and penalties','Comp.','Total','Average'],
   exportC:'Copy JSON',exportF:'Download file',importF:'Import file',clear:'Clear history',clearSure:'Really clear all history?',
   del:'Delete match',delSure:'Really delete?',copied:'JSON copied to the clipboard.',copyFail:'Could not copy automatically — copy the text below.',
   dlDone:'File saved.',dlNo:'Save cancelled.',imported:(a,b)=>`Imported matches: ${a}, new: ${b}.`,badFile:'This file does not look like a match history export.',cleared:'History cleared.',
-  mPlayers:n=>`${n} players`,mHist:'Game log',noName:'no name'
+  mPlayers:n=>`${n} players`,mHist:'Game log',noName:'no name',
+  ppA:no=>`Points and notes for player ${no}`,penT:'Host points',penNone:'No points changed yet.',penAdd:'Deduct',plusAdd:'Add',penOwn:'Own amount',penPh:'0.3',
+  penRm:v=>`Remove ${v}`,afterGame:'After the game',noteT:'Host notes',notePh:'What you noticed: behaviour, fouls, suspicions…',done:'Done',
+  hPen:(a,v)=>`${v.startsWith('+')?'Bonus':'Penalty'} ${v}: ${a}`,mNotes:'Host notes'
 };
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nameOf=no=>(S&&S.names&&S.names[no])||'';
@@ -605,7 +641,7 @@ const get=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o);
 
 let S;
 function guessLang(){try{const l=localStorage.getItem('mafia-pro-lang');if(T[l])return l}catch(e){}return'en'}
-const freshG=()=>({on:false,log:[],nd:{},dv:'',tv:'',nm:[],bm:{no:0,p:[0,0,0]},sc:{ex:{},pen:{}},savedId:0});
+const freshG=()=>({on:false,log:[],nd:{},dv:'',tv:'',nm:[],bm:{no:0,p:[0,0,0]},sc:{ex:{}},pen:[],notes:{},savedId:0});
 const fresh=()=>({scr:'setup',n:10,mode:'classic',counts:MODES[1].make(10),roles:[],i:0,on:false,view:'team',lang:guessLang(),g:freshG(),names:{}});
 function load(){
   let st=fresh();
@@ -792,7 +828,7 @@ function renderGame(){
     const no=i+1,e=dm[no],b=bd[no]||{};
     const st=e?(e.t==='n'?g.killed(e.r):e.t==='d'?g.voted(e.r):e.t==='p'?L().p.ppkS:e.dq?L().p.dqS:g.kicked):'';
     const bdg=(b.sh!==undefined?`<span class="bdg ${b.sh?'bm':'bc'}">${b.sh?g.shM:g.shN}</span>`:'')+(b.dn!==undefined?`<span class="bdg ${b.dn?'bd':'bn'}">${b.dn?g.dnS:g.dnN}</span>`:'')+(nmi[no]?`<span class="bdg bv">${g.bNom(nmi[no])}</span>`:'');
-    return`<div class="pc ${ROLES[k].team}${e?' dead':''}${tg.has(no)?' tg':''}"><span class="no">${no}</span>${ico(k)}<b>${RN(k)}</b>${nameCtl(no)}${st?`<span class="st">${st}</span>`:''}${bdg}</div>`;
+    return`<div class="pc ${ROLES[k].team}${e?' dead':''}${tg.has(no)?' tg':''}"><span class="no">${no}</span>${ppBtn(no)}${ico(k)}<b>${RN(k)}</b>${nameCtl(no)}${st?`<span class="st">${st}</span>`:''}${bdg}${noteOf(no).trim()?`<span class="pnote">${esc(noteOf(no).trim())}</span>`:''}</div>`;
   }).join('');
   // controls
   let h='';
@@ -856,6 +892,8 @@ function renderHist(){
     else if(e.t==='p')s.li.push(`<span class="k">${L().p.hPpk(pnr(e.no))}</span>`);
     else s.li.push(`<span class="k">${g.hKick(pnr(e.no))}${e.dq?L().p.dqTag:''}</span>`);
   });
+  S.g.pen.forEach(x=>{const ph=x.r?x.ph:'d',r=x.r||Math.max(1,...S.g.log.map(e=>e.r));const s=sec[ph+r]=sec[ph+r]||{ph,r,li:[]};
+    s.li.push(`<span class="k">${L().p.hPen(pnr(x.no),fmt(x.v))}</span>`)});
   const bk=kxOf();if(bk.no&&sec.n1&&bk.picks.length)sec.n1.li.push(`${L().p.bmT(pnr(bk.no))}: ${bk.picks.map(pnr).join(', ')}`);
   const rounds={};Object.values(sec).forEach(s=>(rounds[s.r]=rounds[s.r]||[]).push(s));
   const keys=Object.keys(rounds).map(Number).sort((a,b)=>a-b);
@@ -879,6 +917,32 @@ function bmPanel(){
   const sel=i=>`<label for="bm-${i}">${P.bmPick(i+1)}<select id="bm-${i}" data-bm="${i}"><option value="0">—</option>${S.roles.map((r,j)=>j+1===k.no?'':`<option value="${j+1}"${S.g.bm.p[i]===j+1?' selected':''}>${L().g.pn(j+1)}</option>`).join('')}</select></label>`;
   return`<div class="bm"><b>${P.bmT(pnr(k.no))}</b><div class="bmg">${[0,1,2].map(sel).join('')}</div><p>${k.red?P.bmRes(k.blacks,k.pts):P.bmBlack}</p><p class="note">${P.bmNote}</p></div>`;
 }
+const penOf=no=>r2(S.g.pen.reduce((a,x)=>x.no===no?a+x.v:a,0));
+const noteOf=no=>String(S.g.notes[no]||'');
+// where in the game a penalty was given: the current phase, or the last one once the game is over
+function penAt(){
+  if(!winner(dmap())){const p=phase();return{ph:p.ph,r:p.r}}
+  const e=S.g.log[S.g.log.length-1];return e?{ph:e.t==='n'||e.t==='d'?e.t:e.at,r:e.r}:{ph:'d',r:1};
+}
+let pdNo=0;
+function pdHTML(no){
+  const P=L().p,g=L().g,k=roleOf(no),list=S.g.pen.map((x,i)=>({...x,i})).filter(x=>x.no===no),sum=penOf(no);
+  const when=x=>x.r?(x.ph==='n'?g.night(x.r):g.day(x.r)):P.afterGame;
+  return`<button class="xc" id="pdX" aria-label="${P.done}">×</button>
+  <h2 id="pdT">${g.pn(no)}</h2><p class="sub">${RN(k)} · ${TM(ROLES[k].team)}</p>
+  <h3>${P.penT}<span class="${fcls(sum)}">${fmt(sum)}</span></h3>
+  <div class="pchips plus">${[0.1,0.2,0.3,0.4,0.5,1].map(v=>`<button class="btn sm" data-pa="${v}">+${v}</button>`).join('')}</div>
+  <div class="pchips">${[0.1,0.2,0.3,0.4,0.5,1].map(v=>`<button class="btn sm" data-pa="${-v}">−${v}</button>`).join('')}</div>
+  <div class="pcus"><input type="text" id="pdV" maxlength="5" inputmode="decimal" autocomplete="off" placeholder="${P.penPh}" aria-label="${P.penOwn}"><button class="btn sm pos" id="pdP">${P.plusAdd}</button><button class="btn sm" id="pdA">${P.penAdd}</button></div>
+  ${list.length?`<ul class="plist">${list.map(x=>`<li><span>${when(x)}</span><b class="${fcls(x.v)}">${fmt(x.v)}</b><button class="x" data-pr="${x.i}" aria-label="${P.penRm(fmt(x.v))}">×</button></li>`).join('')}</ul>`:`<p class="note">${P.penNone}</p>`}
+  <h3><label for="pdN">${P.noteT}</label></h3>
+  <textarea id="pdN" maxlength="2000" placeholder="${P.notePh}">${esc(noteOf(no))}</textarea>
+  <div class="acts"><button class="btn red" id="pdOk">${P.done}</button></div>`;
+}
+function openPd(no){pdNo=no;const d=$('#pdlg');d.innerHTML=pdHTML(no);if(!d.open)d.showModal();$('#pdX').focus()}
+function addPen(no,v){v=r2(+v);if(!v||Math.abs(v)>10)return;S.g.pen.push({no,v,...penAt()});persist();openPd(no)}
+const ppBtn=no=>{const v=penOf(no),n=noteOf(no).trim();
+  return`<button class="pp${v||n?' on':''}" data-pp="${no}" aria-label="${L().p.ppA(L().g.pn(no))}"${n?` title="${esc(n)}"`:''}>${v?`<span class="${fcls(v)}">${fmt(v)}</span>`:''}<svg aria-hidden="true"><use href="#i-note"/></svg></button>`};
 function scoreRows(w,dm){
   const k=kxOf(),pe=ppkEv();
   return S.roles.map((role,i)=>{
@@ -887,17 +951,17 @@ function scoreRows(w,dm){
     const kx=no===k.no?k.pts:0;
     const j=+(S.g.sc.ex[no]||0);
     const ex=kx?Math.max(0,r2(j-kx)):j;
-    const pen=+(S.g.sc.pen[no]||0);
+    const pen=penOf(no);
     const dq=e&&e.t==='k'&&e.dq?-0.5:0, ppk=pe&&pe.no===no?-0.75:0;
     const fk=no===k.no&&k.red, fkc=fk&&(w==='m'||w==='s');
-    return{no,name:nameOf(no),role,team,win,kx,j,ex,pen,dq,ppk,fk,fkc,alive:!e,total:r2(win+kx+ex+pen+dq+ppk)};
+    return{no,name:nameOf(no),role,team,win,kx,j,ex,pen,dq,ppk,fk,fkc,alive:!e,total:r2(win+kx+ex+pen+dq+ppk),note:noteOf(no).trim()};
   });
 }
 function protoHTML(w,dm){
   const P=L().p,rows=scoreRows(w,dm),sumJ=r2(rows.reduce((a,x)=>a+x.j,0)),over=sumJ>2;
   const exOpts=x=>{const max=x.team===w?0.8:0.5,dis=w==='x'&&x.alive;
     return`<select id="ex-${x.no}" data-ex="${x.no}" aria-label="${P.cols[5]} ${L().g.pn(x.no)}"${dis?' disabled':''}>${[0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8].filter(v=>v<=max).map(v=>`<option value="${v}"${x.j===v?' selected':''}>${v?'+'+v+(v===0.8?' *':''):'0'}</option>`).join('')}</select>`};
-  const penOpts=x=>`<select id="pen-${x.no}" data-pen="${x.no}" aria-label="${P.cols[6]} ${L().g.pn(x.no)}">${[0,-0.2,-0.4,-0.6,-0.8].map(v=>`<option value="${v}"${x.pen===v?' selected':''}>${v?'−'+Math.abs(v):'0'}</option>`).join('')}</select>`;
+  const penOpts=x=>`<button class="ppb ${fcls(x.pen)}" data-pp="${x.no}" aria-label="${P.ppA(L().g.pn(x.no))}">${x.pen?fmt(x.pen):'0'} ✎</button>`;
   const comp=rows.find(x=>x.fkc);
   return`<h2>${P.proto}</h2><p class="note">${P.protoNote}</p>${bmPanel()}
   <div class="scroll"><table class="pt"><thead><tr>${P.cols.map((c,i)=>`<th${i>2&&i!==5&&i!==6?' class="num"':''}>${c}</th>`).join('')}</tr></thead><tbody>
@@ -920,7 +984,7 @@ const num=v=>{v=+v;return isFinite(v)?r2(v):0};
 function cleanMatch(m){
   if(!m||typeof m!=='object'||!Array.isArray(m.players)||!isFinite(+m.id))return null;
   const players=m.players.filter(x=>x&&ROLES[x.role]).slice(0,MAX).map(x=>({no:Math.round(num(x.no)),name:String(x.name||'').slice(0,24),role:x.role,team:ROLES[x.role].team,
-    win:num(x.win),kx:num(x.kx),j:num(x.j),ex:num(x.ex),pen:num(x.pen),dq:num(x.dq),ppk:num(x.ppk),fk:!!x.fk,fkc:!!x.fkc,total:num(x.total)}));
+    win:num(x.win),kx:num(x.kx),j:num(x.j),ex:num(x.ex),pen:num(x.pen),dq:num(x.dq),ppk:num(x.ppk),fk:!!x.fk,fkc:!!x.fkc,total:num(x.total),note:String(x.note||'').slice(0,2000)}));
   if(!players.length)return null;
   return{id:+m.id,at:num(m.at)||+m.id,mode:typeof m.mode==='string'?m.mode.slice(0,20):'',w:['m','t','s','x'].includes(m.w)?m.w:'x',
     players,hist:Array.isArray(m.hist)?m.hist.slice(0,60).map(x=>String(x).slice(0,4000)):[]};
@@ -956,6 +1020,7 @@ function renderMatches(){
     <div class="scroll"><table class="pt"><thead><tr>${P.cols.map((c,i)=>`<th${i>2?' class="num"':''}>${c}</th>`).join('')}</tr></thead><tbody>
     ${m.players.map(x=>`<tr><td class="num">${x.no}</td><td><span class="who"><i class="tmk ${x.team}"></i>${x.name?esc(x.name):'—'}</span></td><td>${RN(x.role)}</td><td class="num">${fmt(x.win)}</td><td class="num">${fmt(x.kx)}</td><td class="num">${fmt(x.ex)}</td><td class="num ${fcls(x.pen)}">${fmt(x.pen)}</td><td class="num ${fcls(x.dq+x.ppk)}">${fmt(x.dq+x.ppk)}</td><td class="num tot ${fcls(x.total)}">${fmt(x.total)}</td></tr>`).join('')}
     </tbody></table></div>
+    ${m.players.some(x=>x.note)?`<h3>${P.mNotes}</h3><ul class="mnotes">${m.players.filter(x=>x.note).map(x=>`<li><b>${x.no}${x.name?' '+esc(x.name):''} · ${RN(x.role)}</b>\n${esc(x.note)}</li>`).join('')}</ul>`:''}
     ${m.hist.length?`<h3>${P.mHist}</h3><div class="hcards">${m.hist.map(h=>`<div>${esc(h)}</div>`).join('')}</div>`:''}
     <div class="acts"><button class="btn sm" data-del="${m.id}">${armDel===m.id?P.delSure:P.del}</button></div></details>`}).join('');
   $('#mBody').innerHTML=rateH+`<div class="mlist">${list}</div>`;
@@ -1051,7 +1116,6 @@ $('#game').addEventListener('change',e=>{
   else if(t.id==='dv'){S.g.dv=t.value;render();$('#dv')?.focus()}
   else if(t.dataset.bm!==undefined){const p=[...S.g.bm.p];p[+t.dataset.bm]=+t.value;S.g.bm={...S.g.bm,p};render();$('#'+t.id)?.focus()}
   else if(t.dataset.ex!==undefined){S.g.sc.ex={...S.g.sc.ex,[t.dataset.ex]:+t.value};render();$('#'+t.id)?.focus()}
-  else if(t.dataset.pen!==undefined){S.g.sc.pen={...S.g.sc.pen,[t.dataset.pen]:+t.value};render();$('#'+t.id)?.focus()}
   else if(t.id==='tv'){S.g.tv=t.value===''?'':Math.min(Math.max(0,Math.round(+t.value)||0),voters(dmap()));render();$('#tv')?.focus()}
   else if(t.dataset.v){const x=S.g.nm[+t.dataset.v];if(x){
     // one vote per living player: cap by what the other nominees have already used
@@ -1086,6 +1150,20 @@ $('#game').addEventListener('click',e=>{
   else if(id==='again'){deal();S.g.on=true;render()}
   else if(id==='newG'){S.g.on=false;show('setup')}
 });
+// penalties and notes for one player
+$('#game').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(b){e.stopPropagation();openPd(+b.dataset.pp)}},true);
+$('#pdlg').addEventListener('click',e=>{
+  const d=$('#pdlg');if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='pdX'||b.id==='pdOk')d.close();
+  else if(b.dataset.pa)addPen(pdNo,b.dataset.pa);
+  else if(b.id==='pdA'||b.id==='pdP'){const v=Math.abs(parseFloat(String($('#pdV').value).replace(',','.')));if(v>0)addPen(pdNo,b.id==='pdP'?v:-v);else $('#pdV').focus()}
+  else if(b.dataset.pr!==undefined){S.g.pen.splice(+b.dataset.pr,1);persist();openPd(pdNo)}
+});
+$('#pdlg').addEventListener('keydown',e=>{if(e.target.id==='pdV'&&e.key==='Enter'){e.preventDefault();$('#pdA').click()}});
+$('#pdlg').addEventListener('input',e=>{if(e.target.id!=='pdN')return;const v=e.target.value.slice(0,2000),n={...S.g.notes};
+  if(v.trim())n[pdNo]=v;else delete n[pdNo];S.g.notes=n;persist()});
+$('#pdlg').addEventListener('close',()=>{const no=pdNo;pdNo=0;render();document.querySelector(`#board [data-pp="${no}"]`)?.focus({preventScroll:true})});
 // let the flip animate in place, then swap the hint and the button
 function flipped(){
   const l=L(),no=S.i+1;
@@ -1099,7 +1177,13 @@ function start(d){
   if(!T[S.lang])S.lang=guessLang();
   if(!S.names||typeof S.names!=='object')S.names={};
   S.g={...freshG(),...S.g};if(!Array.isArray(S.g.nm))S.g.nm=[];
-  if(!S.g.sc||typeof S.g.sc!=='object')S.g.sc={ex:{},pen:{}};S.g.sc={ex:{...S.g.sc.ex},pen:{...S.g.sc.pen}};
+  if(!S.g.sc||typeof S.g.sc!=='object')S.g.sc={ex:{}};
+  // older saves kept one penalty number per player in sc.pen
+  if(!Array.isArray(S.g.pen))S.g.pen=[];
+  if(S.g.sc.pen&&!S.g.pen.length)S.g.pen=Object.entries(S.g.sc.pen||{}).filter(([,v])=>+v<0).map(([no,v])=>({no:+no,v:r2(+v),ph:'x',r:0}));
+  S.g.pen=S.g.pen.filter(x=>x&&x.no>=1&&x.no<=S.roles.length&&+x.v);
+  S.g.sc={ex:{...S.g.sc.ex}};
+  if(!S.g.notes||typeof S.g.notes!=='object')S.g.notes={};
   if(typeof S.g.dv==='number')S.g.dv=S.g.dv?String(S.g.dv):'';
   if(!(S.n>=MIN&&S.n<=MAX)){S.n=Math.min(MAX,Math.max(MIN,S.n||10));const md=MODES.find(x=>x.id===S.mode)||MODES[1];S.mode=md.id;if(md.make)S.counts=md.make(S.n);S.scr='setup'}
   if(S.scr!=='setup'&&!S.roles.length)S.scr='setup';
